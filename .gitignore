@@ -8,3 +8,5 @@ out/
 .idea/
 eclipse/
 __pycache__/
+run2/
+release/
