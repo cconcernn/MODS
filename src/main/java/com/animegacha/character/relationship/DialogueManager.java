@@ -27,7 +27,7 @@ public final class DialogueManager {
         if (n <= 0) return false;
         int idx = e.getRandom().nextInt(n);
         MutableComponent msg = Component.literal("")
-                .append(def.name().copy().withStyle(Style.EMPTY.withColor(TextColor.fromRgb(def.color)).withBold(true)))
+                .append(def.name().copy().withStyle(Style.EMPTY.withColor(TextColor.fromRgb(com.animegacha.util.TextColors.readable(def.color))).withBold(true)))
                 .append(Component.literal(": ").withStyle(s -> s.withColor(0xAAAAAA)))
                 .append(line(def, event, idx).copy().withStyle(s -> s.withColor(0xE8E0FF)));
         owner.sendSystemMessage(msg);

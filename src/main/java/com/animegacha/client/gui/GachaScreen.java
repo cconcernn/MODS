@@ -45,7 +45,7 @@ public class GachaScreen extends AGScreen {
             selected = d.lastBanner != null && AGData.BANNERS.get(d.lastBanner) != null ? d.lastBanner : (banners.isEmpty() ? null : banners.get(0).id);
         }
         int listW = Math.max(90, boxW / 5);
-        int rows = Math.max(1, (boxH - 8) / 20);
+        int rows = Math.max(1, (boxH - 20) / 20);
         bannerScroll = Math.max(0, Math.min(bannerScroll, banners.size() - rows));
         for (int i = 0; i < Math.min(rows, banners.size() - bannerScroll); i++) {
             BannerDefinition b = banners.get(i + bannerScroll);
@@ -115,6 +115,12 @@ public class GachaScreen extends AGScreen {
         PlayerData d = ClientData.DATA;
         int listW = Math.max(90, boxW / 5);
         GuiUtil.panel(g, left, top, listW, boxH);
+        int bannerRows = Math.max(1, (boxH - 20) / 20);
+        if (banners.size() > bannerRows) {
+            int below = banners.size() - bannerRows - bannerScroll;
+            String hint = (bannerScroll > 0 ? "▲ " : "") + (below > 0 ? "▼ +" + below : "");
+            GuiUtil.centered(g, font, Component.literal(hint), left + listW / 2, top + boxH - 11, Theme.MUTED);
+        }
         BannerDefinition b = banner();
         int cx = left + listW + 4;
         int rwFull = Math.max(150, boxW / 3);
@@ -133,12 +139,16 @@ public class GachaScreen extends AGScreen {
         drawCircle(g, cx + midW / 2, circleY, Math.min(midW / 3, 60), col);
         if (feat != null) {
             CompanionEntity e = GuiUtil.display(feat.id, "base", "default");
-            int scale = Math.max(30, Math.min(70, (boxH - 90) / 2));
+            // keep the model below the title/info block so the text never sits behind it
+            int scale = Math.max(26, Math.min(62, (circleY - (top + 72)) / 2));
             GuiUtil.renderEntity(g, cx + midW / 2, circleY, scale, (float) Math.sin(ticks * 0.03) * 25F, e);
+            g.pose().pushPose();
+            g.pose().translate(0, 0, 400);
             GuiUtil.text(g, font, Lang.tr("gui.featured"), cx + 8, top + 24, Theme.MUTED);
             GuiUtil.text(g, font, feat.name(), cx + 8, top + 35, Theme.TEXT);
             GuiUtil.stars(g, font, feat.rarity, cx + 8, top + 46);
             GuiUtil.text(g, font, feat.animeName(), cx + 8, top + 57, Theme.MUTED);
+            g.pose().popPose();
         }
         // right column
         int rx = left + boxW - rwFull;
@@ -183,14 +193,26 @@ public class GachaScreen extends AGScreen {
         y += 11;
         List<CharacterDefinition> pool = new ArrayList<>(GachaService.pool(b));
         pool.sort(Comparator.comparingInt((CharacterDefinition c) -> -c.rarity).thenComparing(c -> c.id.toString()));
-        int maxRows = Math.max(0, (top + boxH - 54 - y) / 10);
-        poolScroll = Math.max(0, Math.min(poolScroll, Math.max(0, pool.size() - maxRows)));
-        for (int i = poolScroll; i < Math.min(pool.size(), poolScroll + maxRows); i++) {
+        int rowsPerCol = Math.max(1, (top + boxH - 52 - y) / 10);
+        int cols = pool.size() > rowsPerCol ? 2 : 1;
+        int colW = (rw - 4) / cols;
+        int visible = rowsPerCol * cols;
+        poolScroll = Math.max(0, Math.min(poolScroll, Math.max(0, pool.size() - visible)));
+        for (int i = poolScroll; i < Math.min(pool.size(), poolScroll + visible); i++) {
             CharacterDefinition c = pool.get(i);
+            int slot = i - poolScroll;
+            int px = rx + 4 + (slot / rowsPerCol) * colW;
+            int py = y + (slot % rowsPerCol) * 10;
             boolean owned = d.collection.containsKey(c.id);
-            g.drawString(font, "★" + c.rarity, rx + 4, y, Theme.rarity(c.rarity), false);
-            GuiUtil.text(g, font, c.name(), rx + 22, y, owned ? Theme.TEXT : Theme.MUTED);
-            y += 10;
+            g.drawString(font, "★" + c.rarity, px, py, Theme.rarity(c.rarity), false);
+            Component name = c.name();
+            String clipped = font.plainSubstrByWidth(name.getString(), colW - 20);
+            g.drawString(font, clipped, px + 16, py, owned ? Theme.TEXT : Theme.MUTED, false);
+        }
+        int hidden = pool.size() - Math.min(pool.size(), poolScroll + visible);
+        if (hidden > 0 || poolScroll > 0) {
+            String more = (poolScroll > 0 ? "▲ " : "") + (hidden > 0 ? "+" + hidden + " ▼" : "");
+            g.drawString(font, more, rx + rw - font.width(more), y - 11, Theme.MUTED, false);
         }
     }
 

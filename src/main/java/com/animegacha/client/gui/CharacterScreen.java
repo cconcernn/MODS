@@ -126,12 +126,12 @@ public class CharacterScreen extends AGScreen {
             case "gear" -> {
                 for (int i = 0; i < CharacterProgress.EQUIP_SLOTS; i++) {
                     final int slot = i;
-                    addRenderableWidget(new AGButton(cx + cw - 80, cy + 4 + i * 24, 76, 18, Lang.tr("gui.equip_held"),
+                    addRenderableWidget(new AGButton(cx + cw - 80, cy + 30 + i * 20, 76, 18, Lang.tr("gui.equip_held"),
                             () -> send(ActionPacket.of(ActionPacket.Action.EQUIP, id.toString(), "", slot))));
                 }
             }
             case "costumes" -> {
-                int y = cy + 14;
+                int y = cy + 42;
                 for (CostumeDefinition cos : c.costumes) {
                     boolean unlocked = cos.id().equals("default") || p.unlockedCostumes.contains(cos.id())
                             || (p.bond >= cos.requiredBond() && p.awakening >= cos.requiredAwakening() && cos.shardCost() <= 0);
@@ -204,13 +204,16 @@ public class CharacterScreen extends AGScreen {
         if (p != null || !c.hidden) {
             GuiUtil.renderEntity(g, left + mw / 2, top + boxH - 56, modelScale, yaw, GuiUtil.display(id, previewForm, costume));
         }
+        g.pose().pushPose();
+        g.pose().translate(0, 0, 400);
         GuiUtil.centered(g, font, Lang.tr("gui.drag_rotate"), left + mw / 2, top + 24, Theme.DIM);
+        g.pose().popPose();
 
         int cx = left + mw + 4, cy = top + 24, cw = boxW - mw - 8;
         GuiUtil.panel(g, cx - 2, cy - 2, cw + 4, boxH - 22);
         GuiUtil.scaled(g, font, c.name(), cx + 2, cy + 2, rc, 1.3F);
         GuiUtil.stars(g, font, c.rarity, cx + 2, cy + 16);
-        GuiUtil.text(g, font, c.animeName().copy().append(" · ").append(c.className()), cx + 2 + 6 * c.rarity + 4, cy + 16, Theme.MUTED);
+        GuiUtil.text(g, font, c.animeName().copy().append(" · ").append(c.className()), cx + 2 + font.width("★".repeat(Math.max(0, c.rarity))) + 5, cy + 16, Theme.MUTED);
         int y = cy + 30;
         if (p == null) {
             GuiUtil.text(g, font, Lang.tr("gui.not_owned"), cx + 2, y, Theme.BAD);
@@ -264,32 +267,32 @@ public class CharacterScreen extends AGScreen {
             }
             case "gear" -> {
                 for (int i = 0; i < CharacterProgress.EQUIP_SLOTS; i++) {
-                    int sy = y - 2 + i * 24;
+                    int sy = y - 1 + i * 20;
                     g.fill(cx + 2, sy, cx + 22, sy + 20, Theme.PANEL_HI);
                     g.renderOutline(cx + 2, sy, 20, 20, Theme.BORDER);
                     ItemStack st = p.equipment[i];
                     if (st != null && !st.isEmpty()) {
                         g.renderItem(st, cx + 4, sy + 2);
                         g.renderItemDecorations(font, st, cx + 4, sy + 2);
-                        GuiUtil.text(g, font, st.getHoverName(), cx + 26, sy + 6, Theme.TEXT);
+                        GuiUtil.clipped(g, font, st.getHoverName(), cx + 26, sy + 6, cw - 112, Theme.TEXT);
                     } else {
                         GuiUtil.text(g, font, Lang.tr("gui.slot." + i), cx + 26, sy + 6, Theme.DIM);
                     }
                 }
-                GuiUtil.wrapped(g, font, Lang.tr("gui.gear_hint"), cx + 2, y + 6 * 24, cw - 6, Theme.MUTED);
+                GuiUtil.wrapped(g, font, Lang.tr("gui.gear_hint"), cx + 2, y + 6 * 20 + 1, cw - 6, Theme.MUTED);
             }
             case "costumes" -> {
-                GuiUtil.text(g, font, Lang.tr("gui.costumes"), cx + 2, y - 12 + 14 - 12, Theme.ACCENT);
-                int cyy = y - 16 + 14;
+                GuiUtil.text(g, font, Lang.tr("gui.costumes"), cx + 2, y, Theme.ACCENT);
+                int cyy = y + 12;
                 for (CostumeDefinition cos : c.costumes) {
                     String req = cos.id().equals("default") ? "" : Lang.tr("gui.costume_req", cos.shardCost(), cos.requiredBond(), cos.requiredAwakening()).getString();
-                    g.drawString(font, req, cx + cw / 2 + 2, cyy + 4, Theme.MUTED, false);
+                    GuiUtil.clipped(g, font, Component.literal(req), cx + cw / 2 + 2, cyy + 4, cw / 2 - 6, Theme.MUTED);
                     cyy += 18;
                 }
                 GuiUtil.text(g, font, Lang.tr("gui.forms"), cx + 2, cyy + 2, Theme.ACCENT);
                 cyy += 14;
                 for (FormDefinition f : c.forms) {
-                    if (!f.isBase()) g.drawString(font, Lang.tr("gui.form_info", f.durationTicks() / 20, f.cooldownTicks() / 20).getString(), cx + cw / 2 + 2, cyy + 4, Theme.MUTED, false);
+                    if (!f.isBase()) GuiUtil.clipped(g, font, Lang.tr("gui.form_info", f.durationTicks() / 20, f.cooldownTicks() / 20), cx + cw / 2 + 2, cyy + 4, cw / 2 - 6, Theme.MUTED);
                     cyy += 18;
                 }
             }

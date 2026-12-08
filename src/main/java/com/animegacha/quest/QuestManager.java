@@ -90,7 +90,8 @@ public final class QuestManager {
             }
             if (s.status == 0) {
                 for (int i = 0; i < q.objectives.size(); i++) {
-                    int v = stateValue(d, q.objectives.get(i));
+                    QuestDefinition.Objective o = q.objectives.get(i);
+                    int v = o.type().equals("collect") ? Math.min(o.count(), countItems(player, o.target())) : stateValue(d, o);
                     if (v >= 0 && v != s.progress[i]) {
                         s.progress[i] = v;
                         changed = true;
@@ -136,8 +137,8 @@ public final class QuestManager {
         if (s.status != 0) return false;
         for (int i = 0; i < q.objectives.size(); i++) {
             QuestDefinition.Objective o = q.objectives.get(i);
-            if (o.type().equals("collect")) continue; // checked at claim time
-            if (s.progress[i] < o.count()) return false;
+            // collect objectives reflect the current inventory (re-verified and consumed at claim time)
+            if (o.type().equals("collect") ? countItems(player, o.target()) < o.count() : s.progress[i] < o.count()) return false;
         }
         s.status = 1;
         player.sendSystemMessage(Lang.tr("msg.quest_complete", q.title()).withStyle(st -> st.withColor(0x9BE0B0)));
@@ -235,6 +236,35 @@ public final class QuestManager {
         }
         ResourceLocation id = ResourceLocation.tryParse(target);
         return id != null && id.equals(ForgeRegistries.ITEMS.getKey(stack.getItem()));
+    }
+
+    /** Periodic, cheap update of "collect" objectives so their progress follows the inventory. */
+    public static void refreshCollect(ServerPlayer player) {
+        PlayerData d = AGCapabilities.get(player);
+        boolean changed = false;
+        for (Map.Entry<ResourceLocation, PlayerData.QuestState> e : d.quests.entrySet()) {
+            PlayerData.QuestState s = e.getValue();
+            if (s.status != 0 && s.status != 1) continue;
+            QuestDefinition q = AGData.QUESTS.get(e.getKey());
+            if (q == null) continue;
+            boolean has = false, missing = false;
+            for (int i = 0; i < q.objectives.size() && i < s.progress.length; i++) {
+                QuestDefinition.Objective o = q.objectives.get(i);
+                if (!o.type().equals("collect")) continue;
+                has = true;
+                int v = Math.min(o.count(), countItems(player, o.target()));
+                if (v < o.count()) missing = true;
+                if (v != s.progress[i]) {
+                    s.progress[i] = v;
+                    changed = true;
+                }
+            }
+            if (has && s.status == 1 && missing) {
+                s.status = 0; // items were dropped/used before claiming
+                changed = true;
+            } else if (has && checkComplete(player, q, s)) changed = true;
+        }
+        if (changed) d.markDirty();
     }
 
     public static int countItems(ServerPlayer player, String target) {

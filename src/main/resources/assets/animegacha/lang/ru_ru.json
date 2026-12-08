@@ -208,7 +208,7 @@
   "animegacha.gui.learn": "Изучить",
   "animegacha.gui.learnable": "Можно изучить!",
   "animegacha.gui.learned": "Изучено",
-  "animegacha.gui.learned_abilities": "Изученные (клик, затем слот)",
+  "animegacha.gui.learned_abilities": "Изученные",
   "animegacha.gui.level": "Уровень %s",
   "animegacha.gui.new_character": "НОВЫЙ ПЕРСОНАЖ!",
   "animegacha.gui.next": "Далее",

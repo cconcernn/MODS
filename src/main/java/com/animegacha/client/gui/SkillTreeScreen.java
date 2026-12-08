@@ -149,15 +149,17 @@ public class SkillTreeScreen extends AGScreen {
         int sx = left + boxW - sideW();
         GuiUtil.panel(g, sx - 4, top, sideW() + 4, boxH);
         GuiUtil.text(g, font, Lang.tr("gui.ability_slots"), sx, top + 6, Theme.ACCENT);
-        GuiUtil.text(g, font, Lang.tr(selectedAbility == null ? "gui.learned_abilities" : "gui.pick_slot"), sx, top + 18 + PlayerData.MAX_SLOTS * 18 + 4, selectedAbility == null ? Theme.ACCENT : Theme.GOLD);
+        GuiUtil.clipped(g, font, Lang.tr(selectedAbility == null ? "gui.learned_abilities" : "gui.pick_slot"), sx, top + 18 + PlayerData.MAX_SLOTS * 18 + 4, sideW() - 6, selectedAbility == null ? Theme.ACCENT : Theme.GOLD);
         ClassDefinition c = current();
         if (c == null) {
             GuiUtil.centered(g, font, Lang.tr("gui.no_classes"), treeX + treeW / 2, treeY + treeH / 2, Theme.MUTED);
             return;
         }
         boolean mine = c.id.equals(d.primaryClass) || c.id.equals(d.secondaryClass);
-        GuiUtil.text(g, font, Lang.tr("gui.skill_points", d.skillPoints), treeX + treeW - 90, treeY + treeH - 12, Theme.GOLD);
-        if (!mine) GuiUtil.text(g, font, Lang.tr("gui.preview_class", AGConfig.CLASS_UNLOCK_LEVEL.get()), treeX + 2, treeY + treeH - 12, Theme.MUTED);
+        Component sp = Lang.tr("gui.skill_points", d.skillPoints);
+        int spX = treeX + treeW - font.width(sp) - 4;
+        GuiUtil.text(g, font, sp, spX, treeY + treeH - 12, Theme.GOLD);
+        if (!mine) GuiUtil.clipped(g, font, Lang.tr("gui.preview_class", AGConfig.CLASS_UNLOCK_LEVEL.get()), treeX + 4, treeY + treeH - 12, spX - treeX - 12, Theme.MUTED);
         g.enableScissor(treeX, treeY, treeX + treeW, treeY + treeH);
         int col = 0xFF000000 | c.color;
         // connectors (L-shaped)

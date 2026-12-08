@@ -312,7 +312,7 @@ def gen():
     # ================================================================== GUTS
     character('guts', dict(
         name='Guts', anime='berserk', rarity=5, gender='male', combat_class='swordsman', element='steel',
-        tags=['swordsman', 'mercenary', 'berserker', 'demon_hunter'], personality='stoic', color=0x6A6A72, role='combat',
+        tags=['swordsman', 'mercenary', 'berserker', 'demon_hunter'], personality='stoic', color=0xA0A4B4, role='combat',
         base_stats=dict(health=44, attack=8, defense=4, speed=0.29, magic=0, knockback_resistance=0.6),
         growth=dict(health=2.6, attack=0.34, defense=0.16, speed=0, magic=0),
         abilities=['guts_heavy_slash', 'guts_whirlwind', 'guts_cannon_arm', 'guts_rage'],

@@ -52,6 +52,19 @@ public final class GuiUtil {
         g.drawString(f, s, x, y, color, false);
     }
 
+    /** Draws text cut to maxWidth (with an ellipsis) so it never runs into neighbouring widgets. Returns the drawn width. */
+    public static int clipped(GuiGraphics g, Font f, Component c, int x, int y, int maxWidth, int color) {
+        if (maxWidth <= 0) return 0;
+        String s = c.getString();
+        if (f.width(c) <= maxWidth) {
+            g.drawString(f, c, x, y, color, false);
+            return f.width(c);
+        }
+        String cut = f.plainSubstrByWidth(s, Math.max(0, maxWidth - f.width("…"))) + "…";
+        g.drawString(f, cut, x, y, color, false);
+        return f.width(cut);
+    }
+
     public static void scaled(GuiGraphics g, Font f, Component c, int x, int y, int color, float scale) {
         g.pose().pushPose();
         g.pose().translate(x, y, 0);

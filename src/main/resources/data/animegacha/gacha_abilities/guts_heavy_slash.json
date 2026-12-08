@@ -7,7 +7,7 @@
   "range": 4.5,
   "count": 1,
   "particle": "minecraft:sweep_attack",
-  "color": "#6A6A72",
+  "color": "#A0A4B4",
   "icon": "Hs",
   "params": {
     "knockback": 1.2

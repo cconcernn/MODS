@@ -60,7 +60,7 @@ UI = {
     'gui.next_rank': ('Next rank: %s (level %s + trial quest)', 'Следующий ранг: %s (уровень %s + испытание)'),
     # skills
     'gui.ability_slots': ('Ability slots', 'Слоты способностей'), 'gui.slot_empty': ('empty', 'пусто'), 'gui.slot_locked': ('locked', 'закрыт'),
-    'gui.learned_abilities': ('Learned (click, then a slot)', 'Изученные (клик, затем слот)'), 'gui.pick_slot': ('Now click a slot ↑', 'Теперь выберите слот ↑'),
+    'gui.learned_abilities': ('Learned abilities', 'Изученные'), 'gui.pick_slot': ('Now click a slot ↑', 'Теперь выберите слот ↑'),
     'gui.reset_skills': ('Reset (scroll or %s ✦)', 'Сброс (свиток или %s ✦)'), 'gui.no_classes': ('No classes defined.', 'Классы не заданы.'),
     'gui.preview_class': ('Preview — choose a class at level %s', 'Просмотр — класс выбирается на %s уровне'),
     'gui.ability_costs': ('Mana %s · Stamina %s · Cooldown %ss', 'Мана %s · Выносл. %s · Перезарядка %s с'),

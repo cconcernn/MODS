@@ -23,7 +23,7 @@ def gen_banners():
     banner('chainsaw_man', dict(featured='animegacha:denji', pool=dict(anime=['chainsaw_man']), featured_share=0.5, color=0xE8862E, order=10),
            'Chainsaw Man', 'Человек-бензопила')
     banner('naruto', dict(featured='animegacha:kakashi', pool=dict(anime=['naruto']), featured_share=0.5, color=0xF08A24, order=11), 'Naruto', 'Наруто')
-    banner('berserk', dict(featured='animegacha:guts', pool=dict(anime=['berserk']), featured_share=0.5, color=0x6A6A72, order=12), 'Berserk', 'Берсерк')
+    banner('berserk', dict(featured='animegacha:guts', pool=dict(anime=['berserk']), featured_share=0.5, color=0xA0A4B4, order=12), 'Berserk', 'Берсерк')
     banner('black_clover', dict(featured='animegacha:asta', pool=dict(anime=['black_clover']), featured_share=0.5, color=0x3A7A3A, order=13), 'Black Clover', 'Чёрный клевер')
     banner('demons', dict(featured='animegacha:denji', pool=dict(tags=['demon', 'devil_host', 'fiend']), color=0xB0202A, order=30, category='theme'), 'Demons & Devils', 'Демоны и дьяволы')
     banner('swordsmen', dict(featured='animegacha:guts', pool=dict(classes=['swordsman']), color=0xC0C8E0, order=31, category='theme'), 'Masters of the Blade', 'Мастера клинка')

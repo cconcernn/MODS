@@ -43,17 +43,36 @@ public class StatusScreen extends AGScreen {
             y += 14;
         }
         // class selection
-        if (d.level >= AGConfig.CLASS_UNLOCK_LEVEL.get() && (d.primaryClass == null || (d.secondaryClass == null && d.rank.atLeast(ClassManager.SECOND_CLASS_RANK)))) {
+        if (choosingClass(d)) {
             List<ClassDefinition> classes = new ArrayList<>();
             for (ClassDefinition c : AGData.CLASSES.values()) if (c.available && !c.id.equals(d.primaryClass)) classes.add(c);
             classes.sort(Comparator.comparing(c -> c.id.toString()));
-            int cx = left + modelW() + 4, cy = top + boxH - 44, bw = Math.max(50, (boxW - modelW() - 8) / Math.max(1, classes.size()) - 2);
-            for (int i = 0; i < classes.size(); i++) {
-                ClassDefinition c = classes.get(i);
-                addRenderableWidget(new AGButton(cx + i * (bw + 2), cy, bw, 18, c.name(),
-                        () -> send(ActionPacket.of(ActionPacket.Action.CHOOSE_CLASS, c.id.toString()))).accent(0xFF000000 | c.color));
+            int sx2 = left + modelW() + 4, sw = boxW - modelW() - 4;
+            if (columnFits(sx2, sw)) {
+                // vertical list in the right column (replaces the combat values while the choice is pending)
+                int cx = sx2 + 150, bw = Math.min(140, sw - 156), rowH = Math.max(14, Math.min(18, (boxH - 62 - 30) / Math.max(1, classes.size())));
+                for (int i = 0; i < classes.size(); i++) {
+                    ClassDefinition c = classes.get(i);
+                    addRenderableWidget(new AGButton(cx, top + 60 + i * rowH, bw, rowH - 2, c.name(),
+                            () -> send(ActionPacket.of(ActionPacket.Action.CHOOSE_CLASS, c.id.toString()))).accent(0xFF000000 | c.color));
+                }
+            } else {
+                int cx = sx2, cy = top + boxH - 44, bw = Math.max(50, (sw - 4) / Math.max(1, classes.size()) - 2);
+                for (int i = 0; i < classes.size(); i++) {
+                    ClassDefinition c = classes.get(i);
+                    addRenderableWidget(new AGButton(cx + i * (bw + 2), cy, bw, 18, c.name(),
+                            () -> send(ActionPacket.of(ActionPacket.Action.CHOOSE_CLASS, c.id.toString()))).accent(0xFF000000 | c.color));
+                }
             }
         }
+    }
+
+    private static boolean choosingClass(PlayerData d) {
+        return d.level >= AGConfig.CLASS_UNLOCK_LEVEL.get() && (d.primaryClass == null || (d.secondaryClass == null && d.rank.atLeast(ClassManager.SECOND_CLASS_RANK)));
+    }
+
+    private static boolean columnFits(int sx, int sw) {
+        return sx + 150 + 110 <= sx + sw;
     }
 
     @Override
@@ -81,7 +100,7 @@ public class StatusScreen extends AGScreen {
         Component cls = c1 == null ? Lang.tr("gui.no_class") : c2 == null ? c1.name() : c1.name().copy().append(" / ").append(c2.name());
         GuiUtil.text(g, font, Lang.tr("gui.class", cls), sx + sw / 2, top + 6, Theme.TEXT);
         GuiUtil.text(g, font, Lang.tr("gui.stat_points", d.statPoints), sx + 2, top + 46, d.statPoints > 0 ? Theme.GOLD : Theme.MUTED);
-        GuiUtil.text(g, font, Lang.tr("gui.skill_points", d.skillPoints), sx + sw / 2, top + 46, d.skillPoints > 0 ? Theme.GOLD : Theme.MUTED);
+        GuiUtil.text(g, font, Lang.tr("gui.skill_points", d.skillPoints), sx + 14 + font.width(Lang.tr("gui.stat_points", d.statPoints)), top + 46, d.skillPoints > 0 ? Theme.GOLD : Theme.MUTED);
 
         int y = top + 62;
         for (Stat s : Stat.values()) {
@@ -95,6 +114,11 @@ public class StatusScreen extends AGScreen {
 
         // derived
         int dx = sx + 150, dy = top + 62;
+        boolean picking = choosingClass(d) && columnFits(sx, sw);
+        if (picking) {
+            GuiUtil.text(g, font, Lang.tr(d.primaryClass == null ? "gui.choose_class" : "gui.choose_second_class"), dx, dy - 12, Theme.GOLD);
+            dy = top + boxH;
+        } else {
         if (dx + 120 > sx + sw) {
             dx = sx + 2;
             dy = y + 14;
@@ -115,6 +139,7 @@ public class StatusScreen extends AGScreen {
             GuiUtil.text(g, font, Lang.tr("gui.stats_disabled"), dx, dy + 2, Theme.BAD);
             dy += 12;
         }
+        }
         // achievements / counters
         int ay = Math.max(y + 20, dy + 8);
         if (ay + 30 < top + boxH - 46) {
@@ -124,7 +149,9 @@ public class StatusScreen extends AGScreen {
             ay += 10;
             GuiUtil.text(g, font, Lang.tr("gui.counter.world", d.visitedDimensions.size(), d.discoveredStructures.size(), d.totalPulls), sx + 2, ay, Theme.MUTED);
         }
-        if (d.level >= AGConfig.CLASS_UNLOCK_LEVEL.get() && d.primaryClass == null)
+        if (picking) {
+            // header already drawn in the right column
+        } else if (d.level >= AGConfig.CLASS_UNLOCK_LEVEL.get() && d.primaryClass == null)
             GuiUtil.text(g, font, Lang.tr("gui.choose_class"), sx + 2, top + boxH - 56, Theme.GOLD);
         else if (d.primaryClass == null)
             GuiUtil.text(g, font, Lang.tr("gui.class_at", AGConfig.CLASS_UNLOCK_LEVEL.get()), sx + 2, top + boxH - 14, Theme.DIM);

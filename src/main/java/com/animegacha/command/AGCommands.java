@@ -162,6 +162,11 @@ public final class AGCommands {
             boolean r = PartyManager.summon(p, id(c, "character"));
             return r ? 1 : 0;
         })));
+        root.then(admin("revive").then(player().executes(c -> {
+            ServerPlayer p = target(c);
+            int n = PartyManager.reviveAll(p);
+            return ok(c, () -> Component.literal("Revived " + n + " exhausted companion(s) of " + p.getGameProfile().getName()));
+        })));
         root.then(Commands.literal("recall_all").executes(c -> {
             ServerPlayer p = c.getSource().getPlayerOrException();
             int n = PartyManager.recallAll(p);
@@ -250,7 +255,7 @@ public final class AGCommands {
                 "[op] set_rank <player> <E..SSS>", "[op] give_stat_points <player> <amount>", "[op] reset_stats <player> confirm",
                 "[op] reset_skills <player> confirm", "[op] unlock_skill <player> <class/node>", "[op] character_level <player> <character> <level>",
                 "[op] character_bond <player> <character> <0-10>", "[op] reset_pity <player> confirm",
-                "[op] repair_attributes <player> [strip]", "[op] debug"};
+                "[op] revive <player>", "[op] repair_attributes <player> [strip]", "[op] debug"};
         c.getSource().sendSuccess(() -> Component.literal("Anime Gacha: Ascension commands").withStyle(ChatFormatting.LIGHT_PURPLE, ChatFormatting.BOLD), false);
         for (String l : lines) c.getSource().sendSuccess(() -> Component.literal("  " + l).withStyle(ChatFormatting.GRAY), false);
         return 1;

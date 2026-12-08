@@ -2,7 +2,7 @@
   "type": "animegacha:passive",
   "passive": true,
   "icon": "Iw",
-  "color": "#6A6A72",
+  "color": "#A0A4B4",
   "bonuses": {
     "regen": 0.3
   }

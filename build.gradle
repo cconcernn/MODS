@@ -24,6 +24,9 @@ minecraft {
             workingDirectory project.file('run')
             property 'forge.logging.markers', 'REGISTRIES'
             property 'forge.logging.console.level', 'info'
+            // dev runs only: remap the SRG names in other mods' mixin refmaps (GeckoLib) to the dev mappings
+            property 'mixin.env.remapRefMap', 'true'
+            property 'mixin.env.refMapRemappingFile', "${projectDir}/build/createSrgToMcp/output.srg"
             mods {
                 "${mod_id}" {
                     source sourceSets.main
@@ -32,6 +35,8 @@ minecraft {
         }
         client {
             property 'forge.enabledGameTestNamespaces', mod_id
+            // optional: ./gradlew runClient -PagQuickPlay=<world> joins a singleplayer world directly (used for automated client checks)
+            if (project.hasProperty('agQuickPlay')) args '--quickPlaySingleplayer', project.property('agQuickPlay')
         }
         server {
             property 'forge.enabledGameTestNamespaces', mod_id

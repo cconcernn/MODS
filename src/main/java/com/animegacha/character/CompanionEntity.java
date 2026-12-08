@@ -381,6 +381,11 @@ public class CompanionEntity extends PathfinderMob implements GeoEntity, Ownable
         Entity attacker = source.getEntity();
         if (attacker != null && AbilityTargeting.sameSide(this, attacker)) return false;
         if (attacker instanceof Player p && !p.getUUID().equals(getOwnerUUID()) && !AGConfig.ALLOW_PVP.get()) return false;
+        if (!this.level().isClientSide && source.is(net.minecraft.world.damagesource.DamageTypes.IN_WALL)) {
+            // Stuck inside blocks (e.g. summoned while the owner stands in a wall): try to step out next to the owner first.
+            Player owner = getOwnerPlayer();
+            if (owner != null && owner.level() == this.level() && com.animegacha.util.SafeTeleport.nearOwner(this, owner)) return false;
+        }
         boolean r = super.hurt(source, amount);
         if (r && !this.level().isClientSide) {
             triggerAnim(CompanionAnimations.ACTION, "hurt");

@@ -162,6 +162,7 @@ public final class ServerEvents {
         PlayerData d = AGCapabilities.get(player);
         int t = player.tickCount;
         if (t % 10 == 0) PlayerResources.regen(player);
+        if ((t + (player.getId() & 63)) % 100 == 0) QuestManager.refreshCollect(player);
         int interval = AGConfig.STRUCTURE_CHECK_INTERVAL.get();
         if ((t + (player.getId() & 31)) % interval == 0) checkStructures(player, d);
         if (d.dirty && t % 2 == 0) AGNetwork.syncPlayer(player);

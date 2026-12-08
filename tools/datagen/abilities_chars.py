@@ -127,11 +127,11 @@ def gen():
 
     # ---------------------------------------------------------------- Guts
     ability('guts_heavy_slash', dict(type=T('melee_burst'), category='physical', stamina=22, cooldown=110, damage=13, range=4.5, count=1,
-            particle='minecraft:sweep_attack', color=0x6A6A72, icon='Hs', params=dict(knockback=1.2)),
+            particle='minecraft:sweep_attack', color=0xA0A4B4, icon='Hs', params=dict(knockback=1.2)),
             'Dragonslayer Cleave', 'Удар Драконоборца', 'A massive cleave with the giant sword.',
             'Мощный рубящий удар гигантским мечом.')
     ability('guts_whirlwind', dict(type=T('spin'), category='physical', stamina=30, cooldown=200, damage=9, radius=4.5, count=2,
-            particle='minecraft:sweep_attack', color=0x6A6A72, icon='Ww', params=dict(interval=8, knockback=1.0)),
+            particle='minecraft:sweep_attack', color=0xA0A4B4, icon='Ww', params=dict(interval=8, knockback=1.0)),
             'Iron Whirlwind', 'Железный вихрь', 'Swings the giant sword in a full circle.',
             'Описывает гигантским мечом полный круг.')
     ability('guts_cannon_arm', dict(type=T('projectile'), category='physical', stamina=20, cooldown=300, damage=12, range=20, count=1, speed=1.8, radius=2.5,
@@ -149,7 +149,7 @@ def gen():
                                                                     dict(effect='minecraft:resistance', amplifier=0)])),
             'Berserker Armor', 'Доспех Берсерка', 'Ultimate: the cursed armor pushes his body past its limits.',
             'Ультимейт: проклятый доспех выводит тело за пределы возможностей.')
-    ability('guts_iron_will', dict(type=T('passive'), passive=True, icon='Iw', color=0x6A6A72, bonuses=dict(regen=0.3)),
+    ability('guts_iron_will', dict(type=T('passive'), passive=True, icon='Iw', color=0xA0A4B4, bonuses=dict(regen=0.3)),
             'Iron Will', 'Железная воля', 'Passive: stands firm against knockback and keeps fighting while wounded.',
             'Пассивно: устойчив к отбрасыванию и продолжает бой раненым.')
 

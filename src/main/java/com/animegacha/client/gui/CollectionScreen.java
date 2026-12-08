@@ -185,13 +185,12 @@ public class CollectionScreen extends AGScreen {
         GuiUtil.panel(g, left, py - 2, boxW - 2 * 94 - 4, 28);
         GuiUtil.text(g, font, Lang.tr("gui.party"), left + 4, py + 2, Theme.MUTED);
         int x = left + 4 + font.width(Lang.tr("gui.party")) + 6;
+        int barEnd = left + boxW - 2 * 94 - 8;
         for (ResourceLocation id : d.party) {
             CharacterDefinition c = AGData.CHARACTERS.get(id);
-            if (c == null) continue;
-            Component n = c.name();
+            if (c == null || x >= barEnd) continue;
             int col = d.active.containsKey(id) ? Theme.GOOD : Theme.TEXT;
-            g.drawString(font, n, x, py + 2, col, false);
-            x += font.width(n) + 8;
+            x += GuiUtil.clipped(g, font, c.name(), x, py + 2, barEnd - x, col) + 8;
         }
         GuiUtil.text(g, font, Lang.tr("gui.collection_count", d.collection.size(), (int) AGData.CHARACTERS.values().stream().filter(c -> !c.hidden).count()), left + 4, py + 13, Theme.DIM);
     }

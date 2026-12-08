@@ -334,6 +334,29 @@ public class AGGameTests {
     }
 
     @GameTest(template = T)
+    public static void collectQuestNeedsItems(GameTestHelper h) {
+        ServerPlayer p = player(h);
+        PlayerData d = AGCapabilities.get(p);
+        LevelManager.ensureInitialised(p);
+        LevelManager.setLevel(p, 12);
+        com.animegacha.quest.QuestManager.refresh(p);
+        ResourceLocation q = new ResourceLocation(AnimeGacha.MODID, "bounty_gems");
+        check(h, d.quests.containsKey(q), "bounty_gems not unlocked at level 12");
+        check(h, d.quests.get(q).status == 0, "collect quest completed without items");
+        check(h, !com.animegacha.quest.QuestManager.claim(p, q), "claimed without items");
+        p.getInventory().add(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.DIAMOND, 3));
+        com.animegacha.quest.QuestManager.refreshCollect(p);
+        check(h, d.quests.get(q).status == 1, "collect quest not completed with items");
+        p.getInventory().clearContent();
+        com.animegacha.quest.QuestManager.refreshCollect(p);
+        check(h, d.quests.get(q).status == 0, "collect quest stays completed after items were removed");
+        p.getInventory().add(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.DIAMOND, 4));
+        check(h, com.animegacha.quest.QuestManager.claim(p, q), "claim with items failed");
+        check(h, p.getInventory().countItem(net.minecraft.world.item.Items.DIAMOND) == 1, "items not consumed correctly");
+        h.succeed();
+    }
+
+    @GameTest(template = T)
     public static void targetSystemIsDeterministic(GameTestHelper h) {
         ServerPlayer p = player(h);
         PlayerData d = AGCapabilities.get(p);

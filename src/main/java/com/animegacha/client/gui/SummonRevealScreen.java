@@ -164,6 +164,10 @@ public class SummonRevealScreen extends Screen {
         CharacterDefinition c = AGData.CHARACTERS.get(r.character());
         int rc = Theme.rarity(r.rarity());
         int cx = width / 2, cy = height / 2;
+        // vertical layout derived from the screen height so the info block never covers the circle or the Next button
+        int circleR = (int) (Math.min(width, height) * 0.26F);
+        int infoTop = height - 34 - (r.featured() ? 66 : 54);
+        int feetY = Math.min(cy + 40, infoTop - (int) (circleR * 0.3F) - 4);
         // stage colour: neutral violet until the rarity flash, so the result is not spoiled too early
         int col = tt < T_ORB ? Theme.ACCENT : rc;
         if (results.size() > 1) GuiUtil.centered(g, font, Component.literal((index + 1) + " / " + results.size()), cx, 8, Theme.MUTED);
@@ -175,10 +179,10 @@ public class SummonRevealScreen extends Screen {
         // magic circle
         if (tt >= T_GATHER) {
             float grow = Math.min(1F, (tt - T_GATHER) / (T_CIRCLE - T_GATHER));
-            int r1 = (int) (Math.min(width, height) * 0.32F * grow);
-            circle(g, cx, cy + 40, r1, 0.3F, tt * 0.03F, col, 96);
-            circle(g, cx, cy + 40, (int) (r1 * 0.72F), 0.3F, -tt * 0.05F, col, 64);
-            if (tt >= T_CIRCLE) circle(g, cx, cy + 40, (int) (r1 * 0.45F), 0.3F, tt * 0.08F, rcOr(col, tt), 40);
+            int r1 = (int) (circleR * grow);
+            circle(g, cx, feetY, r1, 0.3F, tt * 0.03F, col, 96);
+            circle(g, cx, feetY, (int) (r1 * 0.72F), 0.3F, -tt * 0.05F, col, 64);
+            if (tt >= T_CIRCLE) circle(g, cx, feetY, (int) (r1 * 0.45F), 0.3F, tt * 0.08F, rcOr(col, tt), 40);
         }
         // orb
         if (tt >= T_CIRCLE && tt < T_SIL + 6) {
@@ -187,7 +191,7 @@ public class SummonRevealScreen extends Screen {
             int rad = (int) (6 + 18 * grow * pulse);
             for (int i = rad; i > 0; i -= 2) {
                 int a = (int) (40 + 200 * (1 - i / (float) rad));
-                g.fill(cx - i, cy - i, cx + i, cy + i, Theme.withAlpha(col, Math.min(255, a / 3)));
+                g.fill(cx - i, feetY - 40 - i, cx + i, feetY - 40 + i, Theme.withAlpha(col, Math.min(255, a / 3)));
             }
         }
         // rarity flash
@@ -197,24 +201,24 @@ public class SummonRevealScreen extends Screen {
         }
         // silhouette -> reveal
         if (tt >= T_FLASH && c != null) {
-            int scale = Math.max(40, Math.min(110, height / 4));
+            int scale = Math.max(24, Math.min(110, Math.min(height / 4, (int) ((feetY - 22) / 2.1F))));
             if (tt < T_REVEAL) {
                 // silhouette: draw the model then a dark overlay over it
-                GuiUtil.renderEntity(g, cx, cy + 40, scale, (tt - T_FLASH) * 6F, GuiUtil.display(c.id, "base", "default"));
+                GuiUtil.renderEntity(g, cx, feetY, scale, (tt - T_FLASH) * 6F, GuiUtil.display(c.id, "base", "default"));
                 int a = (int) (240 * (1 - Math.max(0, tt - T_SIL) / (T_REVEAL - T_SIL)));
                 g.pose().pushPose();
                 g.pose().translate(0, 0, 300);
-                g.fill(cx - scale, cy + 40 - scale * 2 - 10, cx + scale, cy + 42, Theme.withAlpha(0xFF050408, Mth.clamp(a, 0, 255)));
+                g.fill(cx - scale, feetY - scale * 2 - 10, cx + scale, feetY + 2, Theme.withAlpha(0xFF050408, Mth.clamp(a, 0, 255)));
                 g.pose().popPose();
             } else {
-                GuiUtil.renderEntity(g, cx, cy + 40, scale, Mth.sin(tt * 0.05F) * 20F, GuiUtil.display(c.id, "base", "default"));
+                GuiUtil.renderEntity(g, cx, feetY, scale, Mth.sin(tt * 0.05F) * 20F, GuiUtil.display(c.id, "base", "default"));
             }
         }
         // info
         if (tt >= T_REVEAL) {
             float a = Math.min(1F, (tt - T_REVEAL) / 10F);
             int alpha = (int) (255 * a);
-            int iy = cy + 52;
+            int iy = infoTop;
             g.pose().pushPose();
             g.pose().translate(0, 0, 400);
             Component name = c == null ? Component.literal(r.character().toString()) : c.name();
