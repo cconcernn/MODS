@@ -1,0 +1,2 @@
+9081060cde1f7bf705c3e96bee3a7c23e4ac14541a424e90a7b4de8590e03ec5  animegacha-1.20.1-1.0.0.jar
+d51938cdd9dad3055402e290342f7ec6940d72ae601e4b6a0bfe985ad984c0e3  AnimeGachaAscension-1.0.0-project.zip

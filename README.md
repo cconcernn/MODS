@@ -3,6 +3,6 @@
 
 ## Моды
 
-| Мод | Версия | Папка | Скачать |
-|---|---|---|---|
-| Anime Gacha: Ascension (Forge 1.20.1) | 1.0.0 | [`AnimeGachaAscension/`](AnimeGachaAscension/) | [Release v1.0.0](https://github.com/cconcernn/MODS/releases/tag/v1.0.0) |
+| Мод | Версия | Исходники | JAR | Проект ZIP |
+|---|---|---|---|---|
+| Anime Gacha: Ascension (Forge 1.20.1) | 1.0.0 | [`AnimeGachaAscension/`](AnimeGachaAscension/) | [animegacha-1.20.1-1.0.0.jar](releases/AnimeGachaAscension/v1.0.0/animegacha-1.20.1-1.0.0.jar?raw=true) | [AnimeGachaAscension-1.0.0-project.zip](releases/AnimeGachaAscension/v1.0.0/AnimeGachaAscension-1.0.0-project.zip?raw=true) |
