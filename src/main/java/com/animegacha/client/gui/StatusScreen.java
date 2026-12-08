@@ -99,8 +99,8 @@ public class StatusScreen extends AGScreen {
         ClassDefinition c2 = d.secondaryClass == null ? null : AGData.CLASSES.get(d.secondaryClass);
         Component cls = c1 == null ? Lang.tr("gui.no_class") : c2 == null ? c1.name() : c1.name().copy().append(" / ").append(c2.name());
         GuiUtil.text(g, font, Lang.tr("gui.class", cls), sx + sw / 2, top + 6, Theme.TEXT);
-        GuiUtil.text(g, font, Lang.tr("gui.stat_points", d.statPoints), sx + 2, top + 46, d.statPoints > 0 ? Theme.GOLD : Theme.MUTED);
-        GuiUtil.text(g, font, Lang.tr("gui.skill_points", d.skillPoints), sx + 14 + font.width(Lang.tr("gui.stat_points", d.statPoints)), top + 46, d.skillPoints > 0 ? Theme.GOLD : Theme.MUTED);
+        GuiUtil.text(g, font, Lang.tr("gui.stat_points", d.statPoints), sx + 2, top + 40, d.statPoints > 0 ? Theme.GOLD : Theme.MUTED);
+        GuiUtil.text(g, font, Lang.tr("gui.skill_points", d.skillPoints), sx + 2, top + 50, d.skillPoints > 0 ? Theme.GOLD : Theme.MUTED);
 
         int y = top + 62;
         for (Stat s : Stat.values()) {

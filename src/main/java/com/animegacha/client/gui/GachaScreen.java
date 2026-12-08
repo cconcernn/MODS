@@ -133,7 +133,7 @@ public class GachaScreen extends AGScreen {
         }
         // banner art: gradient + magic circle + featured character
         g.fillGradient(cx + 1, top + 1, cx + midW - 1, top + boxH - 30, Theme.withAlpha(col, 0x50), 0x10000000);
-        GuiUtil.scaled(g, font, b.title(), cx + 8, top + 8, Theme.TEXT, 1.4F);
+        GuiUtil.scaled(g, font, b.title(), cx + 8, top + 8, Theme.TEXT, Math.max(0.8F, Math.min(1.4F, (midW - 16) / (float) Math.max(1, font.width(b.title())))));
         CharacterDefinition feat = AGData.CHARACTERS.get(b.featured);
         int circleY = top + boxH - 52;
         drawCircle(g, cx + midW / 2, circleY, Math.min(midW / 3, 60), col);

@@ -130,7 +130,7 @@ public class QuestScreen extends AGScreen {
         if (q == null) return;
         PlayerData.QuestState st = d.quests.get(q.id);
         int y = top + 28;
-        GuiUtil.scaled(g, font, q.title(), dx + 2, y, Theme.TEXT, 1.2F);
+        GuiUtil.scaled(g, font, q.title(), dx + 2, y, Theme.TEXT, Math.max(0.8F, Math.min(1.2F, (dw - 6) / (float) Math.max(1, font.width(q.title())))));
         y += 14;
         Component status = st == null ? Lang.tr("quest.status.locked") : Lang.tr("quest.status." + st.status);
         GuiUtil.text(g, font, status, dx + 2, y, st == null ? Theme.DIM : st.status == 1 ? Theme.GOLD : st.status == 2 ? Theme.GOOD : Theme.ACCENT);

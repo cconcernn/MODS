@@ -1,0 +1,21 @@
+
+[hud]
+	enabled = true
+	#Allowed Values: BOTTOM_LEFT, BOTTOM_RIGHT, TOP_LEFT, TOP_RIGHT, BOTTOM_CENTER
+	anchor = "BOTTOM_LEFT"
+	#Range: -4000 ~ 4000
+	offsetX = 6
+	#Range: -4000 ~ 4000
+	offsetY = 6
+	#Range: 0.25 ~ 4.0
+	scale = 1.0
+	#Range: 0.05 ~ 1.0
+	opacity = 0.85
+	showResourceBars = true
+
+[visuals]
+	skipSummonAnimation = false
+	#Client-side particle multiplier for mod effects
+	#Range: 0.0 ~ 2.0
+	particles = 1.0
+

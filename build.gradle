@@ -37,6 +37,9 @@ minecraft {
             property 'forge.enabledGameTestNamespaces', mod_id
             // optional: ./gradlew runClient -PagQuickPlay=<world> joins a singleplayer world directly (used for automated client checks)
             if (project.hasProperty('agQuickPlay')) args '--quickPlaySingleplayer', project.property('agQuickPlay')
+            // optional: -PagQuickPlayMp=localhost:25565 joins a server directly, -PagUser=<name> sets the offline user name
+            if (project.hasProperty('agQuickPlayMp')) args '--quickPlayMultiplayer', project.property('agQuickPlayMp')
+            if (project.hasProperty('agUser')) args '--username', project.property('agUser')
         }
         server {
             property 'forge.enabledGameTestNamespaces', mod_id
