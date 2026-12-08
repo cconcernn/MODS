@@ -1,0 +1,18 @@
+{
+  "category": "exploration",
+  "order": 10,
+  "requirements": {
+    "level": 5
+  },
+  "objectives": [
+    {
+      "type": "visit_dimension",
+      "target": "minecraft:the_nether",
+      "count": 1
+    }
+  ],
+  "rewards": {
+    "crystals": 320,
+    "exp": 300
+  }
+}

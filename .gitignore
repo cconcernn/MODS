@@ -1,0 +1,9 @@
+build/
+.gradle/
+run/
+run-gametest/
+run-server/
+out/
+*.iml
+.idea/
+eclipse/

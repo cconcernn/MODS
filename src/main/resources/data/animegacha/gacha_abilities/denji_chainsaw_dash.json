@@ -1,0 +1,14 @@
+{
+  "type": "animegacha:dash_strike",
+  "category": "physical",
+  "stamina": 16,
+  "cooldown": 120,
+  "damage": 8,
+  "range": 7,
+  "particle": "minecraft:crit",
+  "color": "#E8862E",
+  "icon": "Da",
+  "params": {
+    "knockback": 0.5
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "type": "animegacha:area_burst",
+  "mana": 12,
+  "cooldown": 300,
+  "damage": 2,
+  "range": 8,
+  "radius": 4,
+  "duration": 80,
+  "particle": "minecraft:large_smoke",
+  "color": "#808080",
+  "icon": "Sm",
+  "params": {
+    "self_centered": 1,
+    "effects": [
+      {
+        "effect": "minecraft:blindness"
+      },
+      {
+        "effect": "minecraft:slowness"
+      }
+    ]
+  }
+}

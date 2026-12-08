@@ -1,0 +1,10 @@
+{
+  "type": "animegacha:reflect",
+  "category": "physical",
+  "stamina": 16,
+  "cooldown": 300,
+  "duration": 80,
+  "particle": "minecraft:squid_ink",
+  "color": "#303030",
+  "icon": "Rf"
+}

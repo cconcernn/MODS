@@ -1,0 +1,26 @@
+{
+  "category": "inheritance",
+  "order": 80,
+  "requirements": {
+    "character": "animegacha:guts",
+    "bond": 5
+  },
+  "objectives": [
+    {
+      "type": "companion_kill",
+      "target": "animegacha:guts",
+      "count": 50
+    },
+    {
+      "type": "kill",
+      "target": "elite",
+      "count": 5
+    }
+  ],
+  "rewards": {
+    "exp": 800,
+    "shards": {
+      "animegacha:guts": 5
+    }
+  }
+}

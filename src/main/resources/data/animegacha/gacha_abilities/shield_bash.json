@@ -1,0 +1,15 @@
+{
+  "type": "animegacha:melee_burst",
+  "stamina": 14,
+  "cooldown": 120,
+  "damage": 6,
+  "range": 3,
+  "count": 1,
+  "duration": 40,
+  "particle": "minecraft:crit",
+  "color": "#E0C060",
+  "icon": "SB",
+  "params": {
+    "knockback": 1.2
+  }
+}

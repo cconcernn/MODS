@@ -1,0 +1,15 @@
+{
+  "type": "animegacha:dash_strike",
+  "category": "magic",
+  "mana": 30,
+  "cooldown": 240,
+  "damage": 16,
+  "range": 9,
+  "particle": "minecraft:electric_spark",
+  "color": "#8FD8FF",
+  "icon": "Rk",
+  "sound": "minecraft:entity.lightning_bolt.impact",
+  "params": {
+    "knockback": 0.6
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "category": "character",
+  "order": 90,
+  "requirements": {
+    "character": "animegacha:denji",
+    "bond": 2
+  },
+  "objectives": [
+    {
+      "type": "companion_kill",
+      "target": "animegacha:denji",
+      "count": 25
+    },
+    {
+      "type": "bond",
+      "target": "animegacha:denji",
+      "count": 4
+    }
+  ],
+  "rewards": {
+    "shards": {
+      "animegacha:denji": 10
+    },
+    "bond": 1,
+    "crystals": 160
+  }
+}

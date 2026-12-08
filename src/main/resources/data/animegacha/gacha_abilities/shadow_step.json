@@ -1,0 +1,10 @@
+{
+  "type": "animegacha:blink",
+  "mana": 10,
+  "stamina": 6,
+  "cooldown": 100,
+  "range": 9,
+  "particle": "minecraft:smoke",
+  "color": "#6040A0",
+  "icon": "SS"
+}

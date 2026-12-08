@@ -1,0 +1,20 @@
+{
+  "category": "bounty",
+  "order": 20,
+  "requirements": {
+    "level": 3
+  },
+  "repeatable": true,
+  "cooldown": 24000,
+  "objectives": [
+    {
+      "type": "kill",
+      "target": "any_hostile",
+      "count": 30
+    }
+  ],
+  "rewards": {
+    "crystals": 160,
+    "exp": 200
+  }
+}

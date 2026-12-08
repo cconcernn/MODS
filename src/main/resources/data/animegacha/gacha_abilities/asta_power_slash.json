@@ -1,0 +1,18 @@
+{
+  "type": "animegacha:projectile",
+  "category": "physical",
+  "stamina": 24,
+  "cooldown": 180,
+  "damage": 10,
+  "range": 18,
+  "count": 1,
+  "speed": 1.5,
+  "radius": 1.5,
+  "particle": "minecraft:squid_ink",
+  "color": "#202020",
+  "icon": "Ps",
+  "params": {
+    "antimagic": true,
+    "pierce": 1
+  }
+}

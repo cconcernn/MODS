@@ -1,0 +1,111 @@
+{
+  "name": "Kakashi Hatake",
+  "anime": "naruto",
+  "rarity": 5,
+  "gender": "male",
+  "combat_class": "assassin",
+  "element": "lightning",
+  "tags": [
+    "ninja",
+    "leaf_village",
+    "teacher",
+    "sharingan"
+  ],
+  "personality": "calm",
+  "color": "#8FD8FF",
+  "role": "combat",
+  "base_stats": {
+    "health": 32,
+    "attack": 6.5,
+    "defense": 2.5,
+    "speed": 0.34,
+    "magic": 6
+  },
+  "growth": {
+    "health": 1.8,
+    "attack": 0.28,
+    "defense": 0.1,
+    "speed": 0,
+    "magic": 0.25
+  },
+  "abilities": [
+    "kakashi_raikiri",
+    "kakashi_shadow_clone",
+    "kakashi_body_flicker",
+    "kakashi_substitution"
+  ],
+  "passives": [
+    "kakashi_copy_eye"
+  ],
+  "ultimate": "kakashi_kamui",
+  "forms": [
+    {
+      "id": "base"
+    }
+  ],
+  "costumes": [
+    {
+      "id": "default"
+    },
+    {
+      "id": "anbu",
+      "texture": "animegacha:textures/entity/character/kakashi_anbu.png",
+      "model": "animegacha:geo/character/kakashi_anbu.geo.json",
+      "shard_cost": 25,
+      "required_bond": 5
+    }
+  ],
+  "inheritance": [
+    {
+      "ability": "kakashi_body_flicker",
+      "bond": 2,
+      "character_level": 15,
+      "player_level": 10,
+      "rank": "D"
+    },
+    {
+      "ability": "kakashi_raikiri",
+      "bond": 5,
+      "character_level": 35,
+      "player_level": 30,
+      "rank": "C",
+      "quest": "animegacha:inherit_kakashi"
+    }
+  ],
+  "gifts": {
+    "liked": [
+      "minecraft:book",
+      "minecraft:writable_book",
+      "minecraft:cooked_salmon"
+    ],
+    "loved": [
+      "minecraft:enchanted_book"
+    ]
+  },
+  "scale": 1.0,
+  "obtain": {
+    "gacha": true
+  },
+  "dialogue": {
+    "greeting": 3,
+    "battle_start": 2,
+    "victory": 2,
+    "hurt": 2,
+    "night": 2,
+    "idle": 3,
+    "owner_low_health": 2,
+    "new_dimension": 1,
+    "gift": 2,
+    "gift_loved": 1,
+    "recall": 1,
+    "bond_up": 2,
+    "talk_low": 2,
+    "talk_mid": 2,
+    "talk_high": 2,
+    "transform": 1,
+    "ultimate": 1,
+    "combo": 1,
+    "defeat": 1
+  },
+  "stories": 4
+}

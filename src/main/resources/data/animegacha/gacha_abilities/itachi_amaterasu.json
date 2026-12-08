@@ -1,0 +1,21 @@
+{
+  "type": "animegacha:apply_effect",
+  "category": "magic",
+  "mana": 50,
+  "cooldown": 900,
+  "damage": 6,
+  "range": 18,
+  "duration": 160,
+  "particle": "minecraft:squid_ink",
+  "color": "#201018",
+  "icon": "At",
+  "params": {
+    "effects": [
+      {
+        "effect": "animegacha:amaterasu",
+        "duration": 160,
+        "amplifier": 1
+      }
+    ]
+  }
+}

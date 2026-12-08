@@ -1,0 +1,25 @@
+{
+  "type": "animegacha:area_burst",
+  "category": "magic",
+  "mana": 45,
+  "cooldown": 1800,
+  "damage": 9,
+  "range": 14,
+  "radius": 6,
+  "count": 4,
+  "particle": "minecraft:dripping_lava",
+  "color": "#FF3040",
+  "icon": "BR",
+  "ultimate": true,
+  "animation": "ultimate",
+  "params": {
+    "interval": 8,
+    "effects": [
+      {
+        "effect": "minecraft:slowness",
+        "amplifier": 1,
+        "duration": 60
+      }
+    ]
+  }
+}

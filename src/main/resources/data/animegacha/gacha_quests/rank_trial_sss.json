@@ -1,0 +1,25 @@
+{
+  "category": "rank_trial",
+  "order": 140,
+  "requirements": {
+    "level": 100
+  },
+  "objectives": [
+    {
+      "type": "kill",
+      "target": "minecraft:ender_dragon",
+      "count": 1
+    },
+    {
+      "type": "kill",
+      "target": "minecraft:wither",
+      "count": 1
+    }
+  ],
+  "rewards": {
+    "rank": "SSS",
+    "crystals": 4800,
+    "stat_points": 3,
+    "skill_points": 1
+  }
+}

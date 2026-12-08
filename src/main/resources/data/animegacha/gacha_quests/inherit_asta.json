@@ -1,0 +1,26 @@
+{
+  "category": "inheritance",
+  "order": 80,
+  "requirements": {
+    "character": "animegacha:asta",
+    "bond": 5
+  },
+  "objectives": [
+    {
+      "type": "companion_kill",
+      "target": "animegacha:asta",
+      "count": 40
+    },
+    {
+      "type": "kill",
+      "target": "#animegacha:magical",
+      "count": 10
+    }
+  ],
+  "rewards": {
+    "exp": 800,
+    "shards": {
+      "animegacha:asta": 5
+    }
+  }
+}

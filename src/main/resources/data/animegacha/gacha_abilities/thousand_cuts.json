@@ -1,0 +1,16 @@
+{
+  "type": "animegacha:melee_burst",
+  "stamina": 45,
+  "cooldown": 1600,
+  "damage": 5,
+  "range": 4,
+  "count": 8,
+  "ultimate": true,
+  "animation": "ultimate",
+  "particle": "minecraft:sweep_attack",
+  "color": "#FFE080",
+  "icon": "TC",
+  "params": {
+    "interval": 3
+  }
+}

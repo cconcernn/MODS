@@ -1,0 +1,22 @@
+{
+  "type": "animegacha:rally",
+  "category": "support",
+  "mana": 20,
+  "cooldown": 600,
+  "duration": 300,
+  "radius": 10,
+  "affects_allies": true,
+  "particle": "minecraft:note",
+  "color": "#F2C94C",
+  "icon": "RC",
+  "params": {
+    "effects": [
+      {
+        "effect": "minecraft:strength"
+      },
+      {
+        "effect": "minecraft:speed"
+      }
+    ]
+  }
+}

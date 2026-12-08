@@ -1,0 +1,21 @@
+{
+  "category": "bounty",
+  "order": 23,
+  "requirements": {
+    "level": 10
+  },
+  "repeatable": true,
+  "cooldown": 24000,
+  "objectives": [
+    {
+      "type": "collect",
+      "target": "minecraft:diamond",
+      "count": 3,
+      "consume": true
+    }
+  ],
+  "rewards": {
+    "crystals": 240,
+    "exp": 300
+  }
+}

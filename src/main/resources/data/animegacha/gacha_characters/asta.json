@@ -1,0 +1,127 @@
+{
+  "name": "Asta",
+  "anime": "black_clover",
+  "rarity": 5,
+  "gender": "male",
+  "combat_class": "swordsman",
+  "element": "antimagic",
+  "tags": [
+    "magic_knight",
+    "black_bulls",
+    "antimagic",
+    "protagonist",
+    "devil_host"
+  ],
+  "personality": "energetic",
+  "color": "#303030",
+  "role": "combat",
+  "base_stats": {
+    "health": 38,
+    "attack": 7,
+    "defense": 3,
+    "speed": 0.34,
+    "magic": 0,
+    "knockback_resistance": 0.2
+  },
+  "growth": {
+    "health": 2.1,
+    "attack": 0.3,
+    "defense": 0.12,
+    "speed": 0,
+    "magic": 0
+  },
+  "abilities": [
+    "asta_antimagic_strike",
+    "asta_reflect",
+    "asta_power_slash",
+    "asta_air_dash"
+  ],
+  "passives": [
+    "asta_no_magic"
+  ],
+  "ultimate": "asta_black_asta",
+  "forms": [
+    {
+      "id": "base"
+    },
+    {
+      "id": "black",
+      "model": "animegacha:geo/character/asta_black.geo.json",
+      "texture": "animegacha:textures/entity/character/asta_black.png",
+      "duration": 500,
+      "cooldown": 2400,
+      "stat_multipliers": {
+        "attack": 1.5,
+        "speed": 1.3,
+        "defense": 1.2
+      },
+      "particle": "minecraft:squid_ink",
+      "aura_color": "#101010"
+    }
+  ],
+  "costumes": [
+    {
+      "id": "default"
+    },
+    {
+      "id": "black_bulls",
+      "texture": "animegacha:textures/entity/character/asta_black_bulls.png",
+      "model": "animegacha:geo/character/asta_black_bulls.geo.json",
+      "shard_cost": 20,
+      "required_bond": 3
+    }
+  ],
+  "inheritance": [
+    {
+      "ability": "asta_air_dash",
+      "bond": 2,
+      "character_level": 15,
+      "player_level": 10,
+      "rank": "D"
+    },
+    {
+      "ability": "asta_antimagic_strike",
+      "bond": 6,
+      "character_level": 40,
+      "player_level": 35,
+      "rank": "C",
+      "quest": "animegacha:inherit_asta"
+    }
+  ],
+  "gifts": {
+    "liked": [
+      "minecraft:baked_potato",
+      "minecraft:bread"
+    ],
+    "loved": [
+      "minecraft:golden_apple",
+      "minecraft:mushroom_stew"
+    ]
+  },
+  "scale": 0.95,
+  "obtain": {
+    "gacha": true
+  },
+  "dialogue": {
+    "greeting": 3,
+    "battle_start": 2,
+    "victory": 2,
+    "hurt": 2,
+    "night": 2,
+    "idle": 3,
+    "owner_low_health": 2,
+    "new_dimension": 1,
+    "gift": 2,
+    "gift_loved": 1,
+    "recall": 1,
+    "bond_up": 2,
+    "talk_low": 2,
+    "talk_mid": 2,
+    "talk_high": 2,
+    "transform": 1,
+    "ultimate": 1,
+    "combo": 1,
+    "defeat": 1
+  },
+  "stories": 4
+}

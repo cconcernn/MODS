@@ -1,0 +1,31 @@
+{
+  "type": "animegacha:transform",
+  "category": "physical",
+  "mana": 30,
+  "stamina": 40,
+  "cooldown": 2400,
+  "duration": 600,
+  "ultimate": true,
+  "particle": "minecraft:lava",
+  "color": "#FF7A1A",
+  "icon": "CM",
+  "animation": "transform",
+  "params": {
+    "form": "hybrid",
+    "stance": "rage",
+    "effects": [
+      {
+        "effect": "minecraft:strength",
+        "amplifier": 1
+      },
+      {
+        "effect": "minecraft:speed",
+        "amplifier": 0
+      },
+      {
+        "effect": "minecraft:resistance",
+        "amplifier": 0
+      }
+    ]
+  }
+}

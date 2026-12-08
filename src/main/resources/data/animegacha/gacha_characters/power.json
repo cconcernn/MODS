@@ -1,0 +1,104 @@
+{
+  "name": "Power",
+  "anime": "chainsaw_man",
+  "rarity": 4,
+  "gender": "female",
+  "combat_class": "warrior",
+  "element": "blood",
+  "tags": [
+    "devil_hunter",
+    "fiend",
+    "demon"
+  ],
+  "personality": "arrogant",
+  "color": "#C8202A",
+  "role": "combat",
+  "base_stats": {
+    "health": 32,
+    "attack": 6,
+    "defense": 2,
+    "speed": 0.31,
+    "magic": 4
+  },
+  "growth": {
+    "health": 1.8,
+    "attack": 0.27,
+    "defense": 0.08,
+    "speed": 0,
+    "magic": 0.18
+  },
+  "abilities": [
+    "power_blood_hammer",
+    "power_blood_spears",
+    "power_blood_burst",
+    "power_blood_frenzy",
+    "power_denji_combo"
+  ],
+  "passives": [
+    "power_fiend_pride"
+  ],
+  "ultimate": "power_blood_rain",
+  "forms": [
+    {
+      "id": "base"
+    }
+  ],
+  "costumes": [
+    {
+      "id": "default"
+    },
+    {
+      "id": "hunter_suit",
+      "texture": "animegacha:textures/entity/character/power_hunter_suit.png",
+      "model": "animegacha:geo/character/power_hunter_suit.geo.json",
+      "shard_cost": 15,
+      "required_bond": 3
+    }
+  ],
+  "inheritance": [
+    {
+      "ability": "power_blood_spears",
+      "bond": 3,
+      "character_level": 20,
+      "player_level": 15,
+      "rank": "D"
+    }
+  ],
+  "gifts": {
+    "liked": [
+      "minecraft:cooked_beef",
+      "minecraft:cooked_porkchop",
+      "minecraft:cooked_chicken"
+    ],
+    "loved": [
+      "minecraft:golden_carrot",
+      "minecraft:rabbit_stew"
+    ]
+  },
+  "scale": 0.95,
+  "obtain": {
+    "gacha": true
+  },
+  "dialogue": {
+    "greeting": 3,
+    "battle_start": 2,
+    "victory": 2,
+    "hurt": 2,
+    "night": 2,
+    "idle": 3,
+    "owner_low_health": 2,
+    "new_dimension": 1,
+    "gift": 2,
+    "gift_loved": 1,
+    "recall": 1,
+    "bond_up": 2,
+    "talk_low": 2,
+    "talk_mid": 2,
+    "talk_high": 2,
+    "transform": 1,
+    "ultimate": 1,
+    "combo": 1,
+    "defeat": 1
+  },
+  "stories": 4
+}

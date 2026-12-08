@@ -1,0 +1,15 @@
+{
+  "type": "animegacha:melee_burst",
+  "category": "magic",
+  "mana": 0,
+  "cooldown": 60,
+  "damage": 4,
+  "range": 3,
+  "count": 2,
+  "particle": "minecraft:end_rod",
+  "color": "#9B6BFF",
+  "icon": "Sc",
+  "params": {
+    "interval": 4
+  }
+}

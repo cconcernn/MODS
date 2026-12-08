@@ -1,0 +1,27 @@
+{
+  "category": "character",
+  "order": 90,
+  "requirements": {
+    "character": "animegacha:power",
+    "bond": 2
+  },
+  "objectives": [
+    {
+      "type": "companion_kill",
+      "target": "animegacha:power",
+      "count": 25
+    },
+    {
+      "type": "bond",
+      "target": "animegacha:power",
+      "count": 4
+    }
+  ],
+  "rewards": {
+    "shards": {
+      "animegacha:power": 10
+    },
+    "bond": 1,
+    "crystals": 160
+  }
+}

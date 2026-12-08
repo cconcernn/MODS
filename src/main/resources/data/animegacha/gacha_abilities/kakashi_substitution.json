@@ -1,0 +1,11 @@
+{
+  "type": "animegacha:counter",
+  "category": "physical",
+  "stamina": 12,
+  "cooldown": 300,
+  "duration": 60,
+  "damage": 8,
+  "particle": "minecraft:cloud",
+  "color": "#B8C4D0",
+  "icon": "Sb"
+}

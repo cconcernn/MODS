@@ -1,0 +1,11 @@
+{
+  "type": "animegacha:spin",
+  "stamina": 24,
+  "cooldown": 180,
+  "damage": 6,
+  "radius": 3.5,
+  "count": 2,
+  "particle": "minecraft:sweep_attack",
+  "color": "#C0C8E0",
+  "icon": "Ww"
+}

@@ -1,0 +1,19 @@
+{
+  "category": "exploration",
+  "order": 11,
+  "requirements": {
+    "level": 25
+  },
+  "objectives": [
+    {
+      "type": "visit_dimension",
+      "target": "minecraft:the_end",
+      "count": 1
+    }
+  ],
+  "rewards": {
+    "crystals": 640,
+    "exp": 800,
+    "seals": 1
+  }
+}

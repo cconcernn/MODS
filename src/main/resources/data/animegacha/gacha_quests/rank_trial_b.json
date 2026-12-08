@@ -1,0 +1,25 @@
+{
+  "category": "rank_trial",
+  "order": 70,
+  "requirements": {
+    "level": 30
+  },
+  "objectives": [
+    {
+      "type": "kill",
+      "target": "elite",
+      "count": 8
+    },
+    {
+      "type": "visit_dimension",
+      "target": "minecraft:the_nether",
+      "count": 1
+    }
+  ],
+  "rewards": {
+    "rank": "B",
+    "crystals": 1200,
+    "stat_points": 3,
+    "skill_points": 1
+  }
+}

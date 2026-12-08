@@ -1,0 +1,9 @@
+{
+  "type": "animegacha:passive",
+  "passive": true,
+  "icon": "Fp",
+  "color": "#C8202A",
+  "bonuses": {
+    "lifesteal": 0.05
+  }
+}

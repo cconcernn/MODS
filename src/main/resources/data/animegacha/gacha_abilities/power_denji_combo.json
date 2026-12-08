@@ -1,0 +1,18 @@
+{
+  "type": "animegacha:combo",
+  "category": "magic",
+  "mana": 20,
+  "cooldown": 1200,
+  "damage": 10,
+  "range": 8,
+  "radius": 4,
+  "count": 3,
+  "particle": "minecraft:dripping_lava",
+  "color": "#D0302A",
+  "icon": "Cb",
+  "params": {
+    "partner": "animegacha:denji",
+    "bond": 3,
+    "interval": 8
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "type": "animegacha:shield",
+  "stamina": 50,
+  "cooldown": 2000,
+  "duration": 300,
+  "amplifier": 4,
+  "radius": 10,
+  "affects_allies": true,
+  "ultimate": true,
+  "animation": "ultimate",
+  "particle": "minecraft:totem_of_undying",
+  "color": "#FFE080",
+  "icon": "Fo",
+  "params": {
+    "stance": "guard"
+  }
+}

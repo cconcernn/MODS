@@ -1,0 +1,23 @@
+{
+  "type": "animegacha:area_burst",
+  "category": "magic",
+  "mana": 22,
+  "cooldown": 260,
+  "damage": 3,
+  "range": 12,
+  "radius": 4,
+  "count": 3,
+  "duration": 60,
+  "particle": "minecraft:snowflake",
+  "color": "#90D8FF",
+  "icon": "FF",
+  "params": {
+    "interval": 12,
+    "effects": [
+      {
+        "effect": "minecraft:slowness",
+        "amplifier": 1
+      }
+    ]
+  }
+}

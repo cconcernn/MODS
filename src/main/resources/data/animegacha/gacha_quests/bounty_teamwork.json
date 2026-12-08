@@ -1,0 +1,21 @@
+{
+  "category": "bounty",
+  "order": 24,
+  "requirements": {
+    "quest": "assemble_party"
+  },
+  "repeatable": true,
+  "cooldown": 24000,
+  "objectives": [
+    {
+      "type": "companion_kill",
+      "target": "any",
+      "count": 20
+    }
+  ],
+  "rewards": {
+    "crystals": 200,
+    "character_exp": 600,
+    "bond": 1
+  }
+}

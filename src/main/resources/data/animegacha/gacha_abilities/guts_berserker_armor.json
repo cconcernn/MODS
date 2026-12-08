@@ -1,0 +1,30 @@
+{
+  "type": "animegacha:transform",
+  "category": "physical",
+  "stamina": 50,
+  "cooldown": 3000,
+  "duration": 500,
+  "ultimate": true,
+  "particle": "minecraft:smoke",
+  "color": "#2A2A30",
+  "icon": "BA",
+  "animation": "transform",
+  "params": {
+    "form": "berserker",
+    "stance": "rage",
+    "effects": [
+      {
+        "effect": "minecraft:strength",
+        "amplifier": 1
+      },
+      {
+        "effect": "minecraft:speed",
+        "amplifier": 0
+      },
+      {
+        "effect": "minecraft:resistance",
+        "amplifier": 0
+      }
+    ]
+  }
+}

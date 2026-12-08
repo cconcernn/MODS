@@ -1,0 +1,17 @@
+{
+  "type": "animegacha:self_buff",
+  "stamina": 16,
+  "cooldown": 500,
+  "duration": 200,
+  "particle": "minecraft:damage_indicator",
+  "color": "#C02020",
+  "icon": "BL",
+  "params": {
+    "stance": "rage",
+    "effects": [
+      {
+        "effect": "minecraft:strength"
+      }
+    ]
+  }
+}

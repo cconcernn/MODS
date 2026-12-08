@@ -1,0 +1,27 @@
+{
+  "category": "character",
+  "order": 90,
+  "requirements": {
+    "character": "animegacha:guts",
+    "bond": 2
+  },
+  "objectives": [
+    {
+      "type": "companion_kill",
+      "target": "animegacha:guts",
+      "count": 25
+    },
+    {
+      "type": "bond",
+      "target": "animegacha:guts",
+      "count": 4
+    }
+  ],
+  "rewards": {
+    "shards": {
+      "animegacha:guts": 10
+    },
+    "bond": 1,
+    "crystals": 160
+  }
+}

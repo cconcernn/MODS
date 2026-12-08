@@ -1,0 +1,17 @@
+{
+  "type": "animegacha:melee_burst",
+  "category": "physical",
+  "stamina": 18,
+  "cooldown": 100,
+  "damage": 9,
+  "range": 3.5,
+  "count": 2,
+  "particle": "minecraft:squid_ink",
+  "color": "#303030",
+  "icon": "Am",
+  "params": {
+    "interval": 5,
+    "antimagic": true,
+    "magic_bonus": 0.6
+  }
+}

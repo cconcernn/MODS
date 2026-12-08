@@ -1,0 +1,17 @@
+{
+  "category": "exploration",
+  "order": 12,
+  "requirements": {
+    "level": 15
+  },
+  "objectives": [
+    {
+      "type": "visited_dimensions",
+      "count": 4
+    }
+  ],
+  "rewards": {
+    "crystals": 800,
+    "seals": 2
+  }
+}

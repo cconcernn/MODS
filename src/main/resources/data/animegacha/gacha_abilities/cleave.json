@@ -1,0 +1,14 @@
+{
+  "type": "animegacha:spin",
+  "stamina": 22,
+  "cooldown": 160,
+  "damage": 7,
+  "radius": 3.5,
+  "count": 1,
+  "particle": "minecraft:sweep_attack",
+  "color": "#C02020",
+  "icon": "Cv",
+  "params": {
+    "knockback": 0.8
+  }
+}

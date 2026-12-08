@@ -1,0 +1,15 @@
+{
+  "type": "animegacha:area_burst",
+  "category": "magic",
+  "mana": 26,
+  "cooldown": 200,
+  "damage": 7,
+  "range": 14,
+  "radius": 3.5,
+  "particle": "minecraft:flame",
+  "color": "#FF7030",
+  "icon": "FN",
+  "params": {
+    "ignite": 3
+  }
+}

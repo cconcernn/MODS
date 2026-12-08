@@ -1,0 +1,19 @@
+{
+  "type": "animegacha:area_burst",
+  "category": "magic",
+  "mana": 70,
+  "cooldown": 2000,
+  "damage": 20,
+  "range": 20,
+  "radius": 5,
+  "ultimate": true,
+  "animation": "ultimate",
+  "particle": "minecraft:lava",
+  "color": "#FF5020",
+  "icon": "Me",
+  "params": {
+    "delay": 20,
+    "explosion_visual": 1,
+    "ignite": 4
+  }
+}

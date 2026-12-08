@@ -1,0 +1,21 @@
+{
+  "category": "bounty",
+  "order": 21,
+  "requirements": {
+    "level": 15
+  },
+  "repeatable": true,
+  "cooldown": 24000,
+  "objectives": [
+    {
+      "type": "kill",
+      "target": "elite",
+      "count": 3
+    }
+  ],
+  "rewards": {
+    "crystals": 320,
+    "exp": 500,
+    "active_shards": 2
+  }
+}

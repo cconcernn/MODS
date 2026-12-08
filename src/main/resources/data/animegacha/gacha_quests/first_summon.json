@@ -1,0 +1,17 @@
+{
+  "category": "story",
+  "order": 1,
+  "requirements": {
+    "quest": "astral_awakening"
+  },
+  "objectives": [
+    {
+      "type": "summon",
+      "count": 1
+    }
+  ],
+  "rewards": {
+    "crystals": 160,
+    "exp": 80
+  }
+}
