@@ -36,7 +36,14 @@ public final class AGNetwork {
                 .encoder(GachaResultPacket::encode).decoder(GachaResultPacket::decode).consumerMainThread(GachaResultPacket::handle).add();
     }
 
+    /** Players that can actually receive packets (skips fake players from other mods and unconnected test players). */
+    public static boolean canReceive(ServerPlayer player) {
+        return player != null && !(player instanceof net.minecraftforge.common.util.FakePlayer) && player.connection != null
+                && player.connection.connection != null && player.connection.connection.channel() != null;
+    }
+
     public static void sendTo(ServerPlayer player, Object msg) {
+        if (!canReceive(player)) return;
         CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), msg);
     }
 

@@ -158,7 +158,7 @@ public final class ServerEvents {
 
     @SubscribeEvent
     public static void playerTick(TickEvent.PlayerTickEvent event) {
-        if (event.phase != TickEvent.Phase.END || !(event.player instanceof ServerPlayer player)) return;
+        if (event.phase != TickEvent.Phase.END || !(event.player instanceof ServerPlayer player) || player instanceof net.minecraftforge.common.util.FakePlayer) return;
         PlayerData d = AGCapabilities.get(player);
         int t = player.tickCount;
         if (t % 10 == 0) PlayerResources.regen(player);

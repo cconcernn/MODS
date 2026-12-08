@@ -40,6 +40,7 @@ public class CompanionAggressiveTargetGoal extends NearestAttackableTargetGoal<M
 
     @Override
     protected double getFollowDistance() {
-        return companion.getMode() == CompanionMode.AGGRESSIVE ? 16.0 : 10.0;
+        // called from the super constructor before 'companion' is assigned: use the mob field
+        return this.mob instanceof CompanionEntity c && c.getMode() == CompanionMode.AGGRESSIVE ? 16.0 : 10.0;
     }
 }

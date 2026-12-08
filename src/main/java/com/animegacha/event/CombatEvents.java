@@ -62,7 +62,8 @@ public final class CombatEvents {
         Entity killer = event.getSource().getEntity();
         ServerPlayer player = null;
         CompanionEntity companion = null;
-        if (killer instanceof ServerPlayer sp) player = sp;
+        // fake players (e.g. automated mob farms from other mods) never earn RPG rewards
+        if (killer instanceof ServerPlayer sp && !(sp instanceof net.minecraftforge.common.util.FakePlayer)) player = sp;
         else if (killer instanceof CompanionEntity c && c.getOwnerUUID() != null && victim.getServer() != null) {
             player = victim.getServer().getPlayerList().getPlayer(c.getOwnerUUID());
             if (!c.isTemporary()) companion = c;
