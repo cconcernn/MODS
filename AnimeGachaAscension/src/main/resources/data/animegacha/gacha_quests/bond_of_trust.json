@@ -1,0 +1,18 @@
+{
+  "category": "story",
+  "order": 5,
+  "requirements": {
+    "quest": "assemble_party"
+  },
+  "objectives": [
+    {
+      "type": "bond",
+      "target": "any",
+      "count": 3
+    }
+  ],
+  "rewards": {
+    "crystals": 320,
+    "seals": 1
+  }
+}

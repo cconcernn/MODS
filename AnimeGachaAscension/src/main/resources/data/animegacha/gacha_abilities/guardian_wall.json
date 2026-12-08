@@ -1,0 +1,15 @@
+{
+  "type": "animegacha:shield",
+  "stamina": 24,
+  "cooldown": 500,
+  "duration": 200,
+  "amplifier": 2,
+  "radius": 8,
+  "affects_allies": true,
+  "particle": "minecraft:wax_on",
+  "color": "#E0C060",
+  "icon": "GW",
+  "params": {
+    "stance": "guard"
+  }
+}

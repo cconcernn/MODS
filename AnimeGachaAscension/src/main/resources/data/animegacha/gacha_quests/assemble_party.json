@@ -1,0 +1,18 @@
+{
+  "category": "story",
+  "order": 2,
+  "requirements": {
+    "quest": "first_summon"
+  },
+  "objectives": [
+    {
+      "type": "own_characters",
+      "count": 3
+    }
+  ],
+  "rewards": {
+    "crystals": 320,
+    "exp": 120,
+    "character_exp": 300
+  }
+}

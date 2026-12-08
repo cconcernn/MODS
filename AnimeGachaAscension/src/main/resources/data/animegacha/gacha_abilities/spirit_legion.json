@@ -1,0 +1,16 @@
+{
+  "type": "animegacha:summon",
+  "category": "magic",
+  "mana": 80,
+  "cooldown": 2400,
+  "duration": 600,
+  "count": 3,
+  "ultimate": true,
+  "animation": "ultimate",
+  "particle": "minecraft:end_rod",
+  "color": "#C080FF",
+  "icon": "SL",
+  "params": {
+    "character": "animegacha:astral_spirit"
+  }
+}

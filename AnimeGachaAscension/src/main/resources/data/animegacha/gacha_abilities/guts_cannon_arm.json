@@ -1,0 +1,17 @@
+{
+  "type": "animegacha:projectile",
+  "category": "physical",
+  "stamina": 20,
+  "cooldown": 300,
+  "damage": 12,
+  "range": 20,
+  "count": 1,
+  "speed": 1.8,
+  "radius": 2.5,
+  "particle": "minecraft:smoke",
+  "color": "#505058",
+  "icon": "Ca",
+  "params": {
+    "explosion_visual": 1
+  }
+}

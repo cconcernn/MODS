@@ -1,0 +1,129 @@
+{
+  "name": "Guts",
+  "anime": "berserk",
+  "rarity": 5,
+  "gender": "male",
+  "combat_class": "swordsman",
+  "element": "steel",
+  "tags": [
+    "swordsman",
+    "mercenary",
+    "berserker",
+    "demon_hunter"
+  ],
+  "personality": "stoic",
+  "color": "#A0A4B4",
+  "role": "combat",
+  "base_stats": {
+    "health": 44,
+    "attack": 8,
+    "defense": 4,
+    "speed": 0.29,
+    "magic": 0,
+    "knockback_resistance": 0.6
+  },
+  "growth": {
+    "health": 2.6,
+    "attack": 0.34,
+    "defense": 0.16,
+    "speed": 0,
+    "magic": 0
+  },
+  "abilities": [
+    "guts_heavy_slash",
+    "guts_whirlwind",
+    "guts_cannon_arm",
+    "guts_rage"
+  ],
+  "passives": [
+    "guts_iron_will"
+  ],
+  "ultimate": "guts_berserker_armor",
+  "forms": [
+    {
+      "id": "base"
+    },
+    {
+      "id": "berserker",
+      "model": "animegacha:geo/character/guts_berserker.geo.json",
+      "texture": "animegacha:textures/entity/character/guts_berserker.png",
+      "duration": 500,
+      "cooldown": 3000,
+      "stat_multipliers": {
+        "attack": 1.6,
+        "defense": 1.5,
+        "speed": 1.15,
+        "health": 1.2
+      },
+      "particle": "minecraft:smoke",
+      "aura_color": "#2A2A30"
+    }
+  ],
+  "costumes": [
+    {
+      "id": "default"
+    },
+    {
+      "id": "hawk",
+      "texture": "animegacha:textures/entity/character/guts_hawk.png",
+      "model": "animegacha:geo/character/guts_hawk.geo.json",
+      "shard_cost": 25,
+      "required_bond": 5
+    }
+  ],
+  "inheritance": [
+    {
+      "ability": "guts_rage",
+      "bond": 3,
+      "character_level": 20,
+      "player_level": 20,
+      "rank": "D"
+    },
+    {
+      "ability": "guts_heavy_slash",
+      "bond": 6,
+      "character_level": 40,
+      "player_level": 35,
+      "rank": "C",
+      "stat": "STR",
+      "stat_value": 25,
+      "quest": "animegacha:inherit_guts"
+    }
+  ],
+  "gifts": {
+    "liked": [
+      "minecraft:cooked_beef",
+      "minecraft:bread"
+    ],
+    "loved": [
+      "minecraft:iron_ingot",
+      "minecraft:netherite_scrap"
+    ]
+  },
+  "scale": 1.08,
+  "obtain": {
+    "gacha": true
+  },
+  "dialogue": {
+    "greeting": 3,
+    "battle_start": 2,
+    "victory": 2,
+    "hurt": 2,
+    "night": 2,
+    "idle": 3,
+    "owner_low_health": 2,
+    "new_dimension": 1,
+    "gift": 2,
+    "gift_loved": 1,
+    "recall": 1,
+    "bond_up": 2,
+    "talk_low": 2,
+    "talk_mid": 2,
+    "talk_high": 2,
+    "transform": 1,
+    "ultimate": 1,
+    "combo": 1,
+    "defeat": 1
+  },
+  "stories": 4
+}

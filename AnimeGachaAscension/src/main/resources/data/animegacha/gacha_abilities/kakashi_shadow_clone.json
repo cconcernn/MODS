@@ -1,0 +1,14 @@
+{
+  "type": "animegacha:clone",
+  "category": "magic",
+  "mana": 40,
+  "cooldown": 900,
+  "duration": 400,
+  "count": 2,
+  "particle": "minecraft:cloud",
+  "color": "#B8C4D0",
+  "icon": "Cl",
+  "params": {
+    "character": "animegacha:kakashi"
+  }
+}

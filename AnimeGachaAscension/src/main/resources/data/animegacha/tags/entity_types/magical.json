@@ -1,0 +1,15 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:evoker",
+    "minecraft:illusioner",
+    "minecraft:witch",
+    "minecraft:vex",
+    "minecraft:blaze",
+    "minecraft:ender_dragon",
+    "minecraft:wither",
+    "minecraft:shulker",
+    "minecraft:enderman",
+    "minecraft:allay"
+  ]
+}

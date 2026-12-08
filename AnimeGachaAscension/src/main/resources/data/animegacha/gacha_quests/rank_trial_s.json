@@ -1,0 +1,24 @@
+{
+  "category": "rank_trial",
+  "order": 110,
+  "requirements": {
+    "level": 70
+  },
+  "objectives": [
+    {
+      "type": "kill",
+      "target": "boss",
+      "count": 2
+    },
+    {
+      "type": "kill_streak",
+      "count": 10
+    }
+  ],
+  "rewards": {
+    "rank": "S",
+    "crystals": 2400,
+    "stat_points": 3,
+    "skill_points": 1
+  }
+}

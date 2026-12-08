@@ -1,0 +1,26 @@
+{
+  "category": "inheritance",
+  "order": 80,
+  "requirements": {
+    "character": "animegacha:itachi",
+    "bond": 6
+  },
+  "objectives": [
+    {
+      "type": "companion_kill",
+      "target": "animegacha:itachi",
+      "count": 60
+    },
+    {
+      "type": "kill",
+      "target": "boss",
+      "count": 1
+    }
+  ],
+  "rewards": {
+    "exp": 800,
+    "shards": {
+      "animegacha:itachi": 5
+    }
+  }
+}

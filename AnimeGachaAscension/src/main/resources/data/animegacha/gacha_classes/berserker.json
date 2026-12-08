@@ -1,0 +1,179 @@
+{
+  "available": true,
+  "color": "#C02020",
+  "icon": "Bs",
+  "class_bonuses": {
+    "physical_damage": 0.04,
+    "low_health_damage": 0.05
+  },
+  "nodes": [
+    {
+      "id": "bloodlust",
+      "type": "active",
+      "x": 0,
+      "y": 0,
+      "cost": 1,
+      "requires": [],
+      "level": 10,
+      "rank": "E",
+      "ability": "animegacha:bloodlust"
+    },
+    {
+      "id": "brute",
+      "type": "stat",
+      "x": 1,
+      "y": 0,
+      "cost": 1,
+      "requires": [
+        "bloodlust"
+      ],
+      "level": 10,
+      "rank": "E",
+      "bonuses": {
+        "attack_damage": 1.0,
+        "max_health": 2
+      }
+    },
+    {
+      "id": "cleave",
+      "type": "active",
+      "x": 0,
+      "y": 1,
+      "cost": 1,
+      "requires": [
+        "bloodlust"
+      ],
+      "level": 15,
+      "rank": "E",
+      "ability": "animegacha:cleave"
+    },
+    {
+      "id": "blood_drinker",
+      "type": "passive",
+      "x": 1,
+      "y": 1,
+      "cost": 1,
+      "requires": [
+        "brute"
+      ],
+      "level": 15,
+      "rank": "E",
+      "bonuses": {
+        "lifesteal": 0.05
+      }
+    },
+    {
+      "id": "savage_leap",
+      "type": "active",
+      "x": 2,
+      "y": 1,
+      "cost": 1,
+      "requires": [
+        "brute"
+      ],
+      "level": 18,
+      "rank": "E",
+      "ability": "animegacha:savage_leap"
+    },
+    {
+      "id": "cleave_mastery",
+      "type": "upgrade",
+      "x": 0,
+      "y": 2,
+      "cost": 1,
+      "requires": [
+        "cleave"
+      ],
+      "level": 25,
+      "rank": "D",
+      "upgrade_target": "animegacha:cleave",
+      "upgrade": {
+        "damage": 1.35
+      }
+    },
+    {
+      "id": "reckless",
+      "type": "specialization",
+      "x": 1,
+      "y": 2,
+      "cost": 2,
+      "requires": [
+        "blood_drinker"
+      ],
+      "level": 30,
+      "rank": "C",
+      "bonuses": {
+        "low_health_damage": 0.25,
+        "physical_damage": 0.08
+      },
+      "stats": {
+        "STR": 20
+      }
+    },
+    {
+      "id": "undying",
+      "type": "specialization",
+      "x": 2,
+      "y": 2,
+      "cost": 2,
+      "requires": [
+        "savage_leap"
+      ],
+      "level": 30,
+      "rank": "C",
+      "bonuses": {
+        "lifesteal": 0.05,
+        "regen": 0.4
+      },
+      "stats": {
+        "VIT": 15
+      }
+    },
+    {
+      "id": "rage_mastery",
+      "type": "upgrade",
+      "x": 0,
+      "y": 3,
+      "cost": 1,
+      "requires": [
+        "cleave_mastery"
+      ],
+      "level": 40,
+      "rank": "B",
+      "upgrade_target": "animegacha:bloodlust",
+      "upgrade": {
+        "duration": 1.5,
+        "cooldown": 0.8
+      }
+    },
+    {
+      "id": "warlust",
+      "type": "stat",
+      "x": 1,
+      "y": 3,
+      "cost": 1,
+      "requires": [
+        "reckless"
+      ],
+      "level": 45,
+      "rank": "B",
+      "bonuses": {
+        "physical_damage": 0.1,
+        "attack_speed": 0.05
+      }
+    },
+    {
+      "id": "frenzy",
+      "type": "ultimate",
+      "x": 1,
+      "y": 4,
+      "cost": 3,
+      "requires": [
+        "warlust"
+      ],
+      "level": 50,
+      "rank": "A",
+      "ability": "animegacha:frenzy"
+    }
+  ]
+}

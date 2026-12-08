@@ -1,0 +1,21 @@
+{
+  "type": "animegacha:self_buff",
+  "category": "support",
+  "mana": 10,
+  "stamina": 10,
+  "cooldown": 400,
+  "duration": 160,
+  "particle": "minecraft:damage_indicator",
+  "color": "#B0202A",
+  "icon": "Rg",
+  "params": {
+    "heal": 6,
+    "effects": [
+      {
+        "effect": "minecraft:regeneration",
+        "amplifier": 1,
+        "duration": 160
+      }
+    ]
+  }
+}

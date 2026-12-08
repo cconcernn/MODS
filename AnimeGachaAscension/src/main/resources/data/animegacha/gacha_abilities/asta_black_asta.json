@@ -1,0 +1,29 @@
+{
+  "type": "animegacha:transform",
+  "category": "physical",
+  "stamina": 40,
+  "cooldown": 2400,
+  "duration": 500,
+  "ultimate": true,
+  "particle": "minecraft:squid_ink",
+  "color": "#101010",
+  "icon": "BA",
+  "animation": "transform",
+  "params": {
+    "form": "black",
+    "effects": [
+      {
+        "effect": "minecraft:speed",
+        "amplifier": 1
+      },
+      {
+        "effect": "minecraft:strength",
+        "amplifier": 1
+      },
+      {
+        "effect": "minecraft:jump_boost",
+        "amplifier": 0
+      }
+    ]
+  }
+}

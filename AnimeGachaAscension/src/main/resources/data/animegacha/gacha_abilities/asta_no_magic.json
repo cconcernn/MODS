@@ -1,0 +1,9 @@
+{
+  "type": "animegacha:passive",
+  "passive": true,
+  "icon": "Nm",
+  "color": "#303030",
+  "bonuses": {
+    "damage_reduction": 0.06
+  }
+}

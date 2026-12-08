@@ -1,0 +1,24 @@
+{
+  "category": "class",
+  "order": 60,
+  "requirements": {
+    "level": 20,
+    "class": "guardian"
+  },
+  "objectives": [
+    {
+      "type": "use_ability",
+      "target": "any",
+      "count": 40
+    },
+    {
+      "type": "kill",
+      "target": "any_hostile",
+      "count": 50
+    }
+  ],
+  "rewards": {
+    "skill_points": 3,
+    "crystals": 480
+  }
+}

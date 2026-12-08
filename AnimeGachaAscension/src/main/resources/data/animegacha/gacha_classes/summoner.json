@@ -1,0 +1,176 @@
+{
+  "available": true,
+  "color": "#C080FF",
+  "icon": "Su",
+  "class_bonuses": {
+    "companion_damage": 0.05
+  },
+  "nodes": [
+    {
+      "id": "summon_spirit",
+      "type": "active",
+      "x": 0,
+      "y": 0,
+      "cost": 1,
+      "requires": [],
+      "level": 10,
+      "rank": "E",
+      "ability": "animegacha:summon_spirit"
+    },
+    {
+      "id": "bond_power",
+      "type": "stat",
+      "x": 1,
+      "y": 0,
+      "cost": 1,
+      "requires": [
+        "summon_spirit"
+      ],
+      "level": 10,
+      "rank": "E",
+      "bonuses": {
+        "companion_damage": 0.08
+      }
+    },
+    {
+      "id": "spirit_link",
+      "type": "active",
+      "x": 0,
+      "y": 1,
+      "cost": 1,
+      "requires": [
+        "summon_spirit"
+      ],
+      "level": 15,
+      "rank": "E",
+      "ability": "animegacha:spirit_link"
+    },
+    {
+      "id": "kinship",
+      "type": "passive",
+      "x": 1,
+      "y": 1,
+      "cost": 1,
+      "requires": [
+        "bond_power"
+      ],
+      "level": 15,
+      "rank": "E",
+      "bonuses": {
+        "companion_defense": 0.08
+      }
+    },
+    {
+      "id": "rally_cry",
+      "type": "active",
+      "x": 2,
+      "y": 1,
+      "cost": 1,
+      "requires": [
+        "bond_power"
+      ],
+      "level": 18,
+      "rank": "E",
+      "ability": "animegacha:rally_cry"
+    },
+    {
+      "id": "link_mastery",
+      "type": "upgrade",
+      "x": 0,
+      "y": 2,
+      "cost": 1,
+      "requires": [
+        "spirit_link"
+      ],
+      "level": 25,
+      "rank": "D",
+      "upgrade_target": "animegacha:spirit_link",
+      "upgrade": {
+        "cooldown": 0.75
+      }
+    },
+    {
+      "id": "commander",
+      "type": "specialization",
+      "x": 1,
+      "y": 2,
+      "cost": 2,
+      "requires": [
+        "kinship"
+      ],
+      "level": 30,
+      "rank": "C",
+      "bonuses": {
+        "companion_damage": 0.15
+      },
+      "stats": {
+        "PER": 15
+      }
+    },
+    {
+      "id": "soulkeeper",
+      "type": "specialization",
+      "x": 2,
+      "y": 2,
+      "cost": 2,
+      "requires": [
+        "rally_cry"
+      ],
+      "level": 30,
+      "rank": "C",
+      "bonuses": {
+        "companion_defense": 0.15,
+        "regen": 0.3
+      },
+      "stats": {
+        "VIT": 15
+      }
+    },
+    {
+      "id": "spirit_mastery",
+      "type": "upgrade",
+      "x": 0,
+      "y": 3,
+      "cost": 1,
+      "requires": [
+        "link_mastery"
+      ],
+      "level": 40,
+      "rank": "B",
+      "upgrade_target": "animegacha:summon_spirit",
+      "upgrade": {
+        "duration": 1.5,
+        "cooldown": 0.8
+      }
+    },
+    {
+      "id": "grand_bond",
+      "type": "stat",
+      "x": 1,
+      "y": 3,
+      "cost": 1,
+      "requires": [
+        "commander"
+      ],
+      "level": 45,
+      "rank": "B",
+      "bonuses": {
+        "companion_damage": 0.1,
+        "companion_defense": 0.1
+      }
+    },
+    {
+      "id": "spirit_legion",
+      "type": "ultimate",
+      "x": 1,
+      "y": 4,
+      "cost": 3,
+      "requires": [
+        "grand_bond"
+      ],
+      "level": 50,
+      "rank": "A",
+      "ability": "animegacha:spirit_legion"
+    }
+  ]
+}

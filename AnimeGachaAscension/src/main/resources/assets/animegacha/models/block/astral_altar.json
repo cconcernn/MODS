@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "top": "animegacha:block/astral_altar_top",
+    "side": "animegacha:block/astral_altar_side",
+    "bottom": "animegacha:block/astral_altar_bottom",
+    "particle": "animegacha:block/astral_altar_side"
+  }
+}

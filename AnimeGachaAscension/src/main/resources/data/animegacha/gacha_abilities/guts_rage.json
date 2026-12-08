@@ -1,0 +1,19 @@
+{
+  "type": "animegacha:self_buff",
+  "category": "physical",
+  "stamina": 20,
+  "cooldown": 600,
+  "duration": 200,
+  "particle": "minecraft:angry_villager",
+  "color": "#8A1A1A",
+  "icon": "Ra",
+  "params": {
+    "stance": "rage",
+    "effects": [
+      {
+        "effect": "minecraft:strength",
+        "amplifier": 0
+      }
+    ]
+  }
+}

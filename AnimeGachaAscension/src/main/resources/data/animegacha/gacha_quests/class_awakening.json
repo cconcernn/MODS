@@ -1,0 +1,17 @@
+{
+  "category": "story",
+  "order": 4,
+  "requirements": {
+    "quest": "first_hunt"
+  },
+  "objectives": [
+    {
+      "type": "reach_level",
+      "count": 10
+    }
+  ],
+  "rewards": {
+    "crystals": 400,
+    "skill_points": 2
+  }
+}

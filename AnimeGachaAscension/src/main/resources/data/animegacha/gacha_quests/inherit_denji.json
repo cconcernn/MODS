@@ -1,0 +1,21 @@
+{
+  "category": "inheritance",
+  "order": 80,
+  "requirements": {
+    "character": "animegacha:denji",
+    "bond": 5
+  },
+  "objectives": [
+    {
+      "type": "companion_kill",
+      "target": "animegacha:denji",
+      "count": 40
+    }
+  ],
+  "rewards": {
+    "exp": 800,
+    "shards": {
+      "animegacha:denji": 5
+    }
+  }
+}

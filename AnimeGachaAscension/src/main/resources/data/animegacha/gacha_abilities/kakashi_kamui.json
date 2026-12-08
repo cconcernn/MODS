@@ -1,0 +1,19 @@
+{
+  "type": "animegacha:area_burst",
+  "category": "magic",
+  "mana": 60,
+  "cooldown": 2000,
+  "damage": 14,
+  "range": 16,
+  "radius": 3.5,
+  "count": 3,
+  "particle": "minecraft:portal",
+  "color": "#6A4CD8",
+  "icon": "Km",
+  "ultimate": true,
+  "animation": "ultimate",
+  "params": {
+    "interval": 10,
+    "pull": 0.5
+  }
+}

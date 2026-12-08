@@ -1,0 +1,10 @@
+{
+  "type": "animegacha:passive",
+  "passive": true,
+  "icon": "Pr",
+  "color": "#D02030",
+  "bonuses": {
+    "magic_damage": 0.1,
+    "cooldown_reduction": 0.05
+  }
+}

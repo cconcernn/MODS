@@ -1,0 +1,9 @@
+{
+  "type": "animegacha:passive",
+  "passive": true,
+  "icon": "Iw",
+  "color": "#A0A4B4",
+  "bonuses": {
+    "regen": 0.3
+  }
+}

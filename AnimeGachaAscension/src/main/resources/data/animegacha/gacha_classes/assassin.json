@@ -1,0 +1,179 @@
+{
+  "available": true,
+  "color": "#8050C0",
+  "icon": "As",
+  "class_bonuses": {
+    "crit_chance": 0.03
+  },
+  "nodes": [
+    {
+      "id": "shadow_step",
+      "type": "active",
+      "x": 0,
+      "y": 0,
+      "cost": 1,
+      "requires": [],
+      "level": 10,
+      "rank": "E",
+      "ability": "animegacha:shadow_step"
+    },
+    {
+      "id": "keen_eye",
+      "type": "stat",
+      "x": 1,
+      "y": 0,
+      "cost": 1,
+      "requires": [
+        "shadow_step"
+      ],
+      "level": 10,
+      "rank": "E",
+      "bonuses": {
+        "crit_chance": 0.04
+      }
+    },
+    {
+      "id": "venom_strike",
+      "type": "active",
+      "x": 0,
+      "y": 1,
+      "cost": 1,
+      "requires": [
+        "shadow_step"
+      ],
+      "level": 15,
+      "rank": "E",
+      "ability": "animegacha:venom_strike"
+    },
+    {
+      "id": "light_feet",
+      "type": "passive",
+      "x": 1,
+      "y": 1,
+      "cost": 1,
+      "requires": [
+        "keen_eye"
+      ],
+      "level": 15,
+      "rank": "E",
+      "bonuses": {
+        "move_speed": 0.05,
+        "dodge": 0.04
+      }
+    },
+    {
+      "id": "step_mastery",
+      "type": "upgrade",
+      "x": 2,
+      "y": 1,
+      "cost": 1,
+      "requires": [
+        "keen_eye"
+      ],
+      "level": 18,
+      "rank": "E",
+      "upgrade_target": "animegacha:shadow_step",
+      "upgrade": {
+        "cooldown": 0.7,
+        "cost": 0.8
+      }
+    },
+    {
+      "id": "smoke_bomb",
+      "type": "active",
+      "x": 0,
+      "y": 2,
+      "cost": 1,
+      "requires": [
+        "venom_strike"
+      ],
+      "level": 25,
+      "rank": "D",
+      "ability": "animegacha:smoke_bomb"
+    },
+    {
+      "id": "executioner",
+      "type": "specialization",
+      "x": 1,
+      "y": 2,
+      "cost": 2,
+      "requires": [
+        "light_feet"
+      ],
+      "level": 30,
+      "rank": "C",
+      "bonuses": {
+        "crit_damage": 0.35,
+        "low_health_damage": 0.15
+      },
+      "stats": {
+        "PER": 15
+      }
+    },
+    {
+      "id": "phantom",
+      "type": "specialization",
+      "x": 2,
+      "y": 2,
+      "cost": 2,
+      "requires": [
+        "step_mastery"
+      ],
+      "level": 30,
+      "rank": "C",
+      "bonuses": {
+        "dodge": 0.08,
+        "move_speed": 0.05
+      },
+      "stats": {
+        "AGI": 20
+      }
+    },
+    {
+      "id": "toxin_mastery",
+      "type": "upgrade",
+      "x": 0,
+      "y": 3,
+      "cost": 1,
+      "requires": [
+        "smoke_bomb"
+      ],
+      "level": 40,
+      "rank": "B",
+      "upgrade_target": "animegacha:venom_strike",
+      "upgrade": {
+        "damage": 1.4,
+        "duration": 1.5
+      }
+    },
+    {
+      "id": "assassinate",
+      "type": "stat",
+      "x": 1,
+      "y": 3,
+      "cost": 1,
+      "requires": [
+        "executioner"
+      ],
+      "level": 45,
+      "rank": "B",
+      "bonuses": {
+        "physical_damage": 0.08,
+        "crit_chance": 0.03
+      }
+    },
+    {
+      "id": "death_mark",
+      "type": "ultimate",
+      "x": 1,
+      "y": 4,
+      "cost": 3,
+      "requires": [
+        "assassinate"
+      ],
+      "level": 50,
+      "rank": "A",
+      "ability": "animegacha:death_mark"
+    }
+  ]
+}

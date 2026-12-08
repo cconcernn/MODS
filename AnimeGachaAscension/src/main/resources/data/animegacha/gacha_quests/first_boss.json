@@ -1,0 +1,19 @@
+{
+  "category": "story",
+  "order": 6,
+  "requirements": {
+    "level": 20
+  },
+  "objectives": [
+    {
+      "type": "kill",
+      "target": "boss",
+      "count": 1
+    }
+  ],
+  "rewards": {
+    "crystals": 800,
+    "seals": 2,
+    "exp": 1000
+  }
+}

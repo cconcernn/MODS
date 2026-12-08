@@ -1,0 +1,18 @@
+{
+  "category": "exploration",
+  "order": 13,
+  "requirements": {
+    "level": 5
+  },
+  "objectives": [
+    {
+      "type": "discover_structure",
+      "target": "any",
+      "count": 5
+    }
+  ],
+  "rewards": {
+    "crystals": 400,
+    "exp": 400
+  }
+}

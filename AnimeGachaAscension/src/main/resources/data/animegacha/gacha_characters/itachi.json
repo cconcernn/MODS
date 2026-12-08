@@ -1,0 +1,129 @@
+{
+  "name": "Itachi Uchiha",
+  "anime": "naruto",
+  "rarity": 6,
+  "gender": "male",
+  "combat_class": "mage",
+  "element": "fire",
+  "tags": [
+    "ninja",
+    "uchiha",
+    "sharingan",
+    "antagonist",
+    "genjutsu"
+  ],
+  "personality": "quiet",
+  "color": "#D02030",
+  "role": "combat",
+  "base_stats": {
+    "health": 34,
+    "attack": 6,
+    "defense": 2.5,
+    "speed": 0.33,
+    "magic": 9
+  },
+  "growth": {
+    "health": 1.9,
+    "attack": 0.26,
+    "defense": 0.1,
+    "speed": 0,
+    "magic": 0.4
+  },
+  "abilities": [
+    "itachi_fireball",
+    "itachi_genjutsu",
+    "itachi_amaterasu",
+    "itachi_crow_clone"
+  ],
+  "passives": [
+    "itachi_prodigy"
+  ],
+  "ultimate": "itachi_susanoo",
+  "forms": [
+    {
+      "id": "base"
+    },
+    {
+      "id": "susanoo",
+      "model": "animegacha:geo/character/itachi_susanoo.geo.json",
+      "texture": "animegacha:textures/entity/character/itachi_susanoo.png",
+      "duration": 500,
+      "cooldown": 3000,
+      "stat_multipliers": {
+        "defense": 2.0,
+        "attack": 1.35,
+        "health": 1.4,
+        "speed": 0.9
+      },
+      "required_awakening": 0,
+      "particle": "minecraft:dragon_breath",
+      "aura_color": "#D03040"
+    }
+  ],
+  "costumes": [
+    {
+      "id": "default"
+    },
+    {
+      "id": "anbu",
+      "texture": "animegacha:textures/entity/character/itachi_anbu.png",
+      "model": "animegacha:geo/character/itachi_anbu.geo.json",
+      "shard_cost": 30,
+      "required_bond": 5
+    }
+  ],
+  "inheritance": [
+    {
+      "ability": "itachi_fireball",
+      "bond": 3,
+      "character_level": 20,
+      "player_level": 20,
+      "rank": "D"
+    },
+    {
+      "ability": "itachi_amaterasu",
+      "bond": 7,
+      "character_level": 55,
+      "player_level": 50,
+      "rank": "B",
+      "awakening": 2,
+      "quest": "animegacha:inherit_itachi"
+    }
+  ],
+  "gifts": {
+    "liked": [
+      "minecraft:sweet_berries",
+      "minecraft:melon_slice"
+    ],
+    "loved": [
+      "minecraft:pumpkin_pie",
+      "minecraft:cookie"
+    ]
+  },
+  "scale": 1.0,
+  "obtain": {
+    "gacha": true
+  },
+  "dialogue": {
+    "greeting": 3,
+    "battle_start": 2,
+    "victory": 2,
+    "hurt": 2,
+    "night": 2,
+    "idle": 3,
+    "owner_low_health": 2,
+    "new_dimension": 1,
+    "gift": 2,
+    "gift_loved": 1,
+    "recall": 1,
+    "bond_up": 2,
+    "talk_low": 2,
+    "talk_mid": 2,
+    "talk_high": 2,
+    "transform": 1,
+    "ultimate": 1,
+    "combo": 1,
+    "defeat": 1
+  },
+  "stories": 4
+}

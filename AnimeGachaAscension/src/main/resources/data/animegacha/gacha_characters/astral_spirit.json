@@ -1,0 +1,49 @@
+{
+  "name": "Astral Spirit",
+  "anime": "original",
+  "rarity": 3,
+  "gender": "none",
+  "combat_class": "summoner",
+  "element": "astral",
+  "tags": [
+    "summon"
+  ],
+  "personality": "calm",
+  "color": "#9B6BFF",
+  "role": "summon",
+  "hidden": true,
+  "base_stats": {
+    "health": 20,
+    "attack": 4,
+    "defense": 1,
+    "speed": 0.33,
+    "magic": 3
+  },
+  "growth": {
+    "health": 1.2,
+    "attack": 0.2,
+    "defense": 0.05,
+    "speed": 0,
+    "magic": 0.1
+  },
+  "abilities": [
+    "spirit_claw"
+  ],
+  "passives": [],
+  "forms": [
+    {
+      "id": "base"
+    }
+  ],
+  "costumes": [
+    {
+      "id": "default"
+    }
+  ],
+  "scale": 0.8,
+  "obtain": {
+    "gacha": false
+  },
+  "dialogue": {},
+  "stories": 0
+}

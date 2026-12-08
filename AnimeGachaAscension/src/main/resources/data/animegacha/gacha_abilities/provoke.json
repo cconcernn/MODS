@@ -1,0 +1,10 @@
+{
+  "type": "animegacha:taunt",
+  "stamina": 14,
+  "cooldown": 240,
+  "radius": 8,
+  "duration": 80,
+  "particle": "minecraft:angry_villager",
+  "color": "#E0A040",
+  "icon": "Pv"
+}

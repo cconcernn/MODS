@@ -1,0 +1,13 @@
+{
+  "type": "animegacha:projectile",
+  "category": "magic",
+  "mana": 12,
+  "cooldown": 40,
+  "damage": 5,
+  "range": 24,
+  "speed": 1.8,
+  "radius": 0,
+  "particle": "minecraft:enchant",
+  "color": "#9B6BFF",
+  "icon": "AB"
+}

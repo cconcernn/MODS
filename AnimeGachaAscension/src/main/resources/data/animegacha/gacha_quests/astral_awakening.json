@@ -1,0 +1,20 @@
+{
+  "category": "story",
+  "order": 0,
+  "objectives": [
+    {
+      "type": "reach_level",
+      "count": 1
+    }
+  ],
+  "rewards": {
+    "crystals": 1600,
+    "exp": 50,
+    "items": [
+      {
+        "item": "animegacha:mana_potion",
+        "count": 2
+      }
+    ]
+  }
+}

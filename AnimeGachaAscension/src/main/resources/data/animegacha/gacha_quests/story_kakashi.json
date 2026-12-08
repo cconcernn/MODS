@@ -1,0 +1,27 @@
+{
+  "category": "character",
+  "order": 90,
+  "requirements": {
+    "character": "animegacha:kakashi",
+    "bond": 2
+  },
+  "objectives": [
+    {
+      "type": "companion_kill",
+      "target": "animegacha:kakashi",
+      "count": 25
+    },
+    {
+      "type": "bond",
+      "target": "animegacha:kakashi",
+      "count": 4
+    }
+  ],
+  "rewards": {
+    "shards": {
+      "animegacha:kakashi": 10
+    },
+    "bond": 1,
+    "crystals": 160
+  }
+}

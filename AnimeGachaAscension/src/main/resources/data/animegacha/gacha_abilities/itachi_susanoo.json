@@ -1,0 +1,26 @@
+{
+  "type": "animegacha:transform",
+  "category": "magic",
+  "mana": 70,
+  "cooldown": 3000,
+  "duration": 500,
+  "ultimate": true,
+  "particle": "minecraft:dragon_breath",
+  "color": "#D03040",
+  "icon": "Su",
+  "animation": "transform",
+  "params": {
+    "form": "susanoo",
+    "stance": "guard",
+    "effects": [
+      {
+        "effect": "minecraft:resistance",
+        "amplifier": 1
+      },
+      {
+        "effect": "minecraft:strength",
+        "amplifier": 0
+      }
+    ]
+  }
+}

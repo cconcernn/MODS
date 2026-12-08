@@ -1,0 +1,10 @@
+{
+  "type": "animegacha:passive",
+  "passive": true,
+  "icon": "Bh",
+  "color": "#B0202A",
+  "bonuses": {
+    "lifesteal": 0.08,
+    "regen": 0.4
+  }
+}

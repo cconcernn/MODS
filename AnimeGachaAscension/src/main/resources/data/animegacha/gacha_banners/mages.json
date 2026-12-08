@@ -1,0 +1,15 @@
+{
+  "featured": "animegacha:itachi",
+  "pool": {
+    "classes": [
+      "mage"
+    ],
+    "tags": [
+      "genjutsu",
+      "magic_knight"
+    ]
+  },
+  "color": "#9B6BFF",
+  "order": 32,
+  "category": "theme"
+}

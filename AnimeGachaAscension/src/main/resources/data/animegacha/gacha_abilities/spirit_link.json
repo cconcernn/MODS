@@ -1,0 +1,15 @@
+{
+  "type": "animegacha:heal",
+  "category": "support",
+  "mana": 25,
+  "cooldown": 300,
+  "damage": 0,
+  "radius": 8,
+  "affects_allies": true,
+  "particle": "minecraft:heart",
+  "color": "#F080C0",
+  "icon": "SL",
+  "params": {
+    "heal": 6
+  }
+}

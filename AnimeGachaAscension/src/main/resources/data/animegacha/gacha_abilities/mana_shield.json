@@ -1,0 +1,11 @@
+{
+  "type": "animegacha:shield",
+  "category": "magic",
+  "mana": 30,
+  "cooldown": 500,
+  "duration": 160,
+  "amplifier": 1,
+  "particle": "minecraft:enchant",
+  "color": "#80A0FF",
+  "icon": "MS"
+}

@@ -1,0 +1,25 @@
+{
+  "category": "rank_trial",
+  "order": 60,
+  "requirements": {
+    "level": 20
+  },
+  "objectives": [
+    {
+      "type": "kill",
+      "target": "elite",
+      "count": 3
+    },
+    {
+      "type": "discover_structure",
+      "target": "any",
+      "count": 3
+    }
+  ],
+  "rewards": {
+    "rank": "C",
+    "crystals": 800,
+    "stat_points": 3,
+    "skill_points": 1
+  }
+}

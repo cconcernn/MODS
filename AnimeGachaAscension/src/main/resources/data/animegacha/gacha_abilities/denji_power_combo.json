@@ -1,0 +1,19 @@
+{
+  "type": "animegacha:combo",
+  "category": "physical",
+  "stamina": 20,
+  "cooldown": 1200,
+  "damage": 10,
+  "range": 8,
+  "radius": 4,
+  "count": 3,
+  "particle": "minecraft:dripping_lava",
+  "color": "#D0302A",
+  "icon": "Cb",
+  "ultimate": false,
+  "params": {
+    "partner": "animegacha:power",
+    "bond": 3,
+    "interval": 8
+  }
+}

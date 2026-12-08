@@ -1,0 +1,25 @@
+{
+  "type": "animegacha:apply_effect",
+  "mana": 30,
+  "stamina": 20,
+  "cooldown": 1600,
+  "damage": 22,
+  "range": 12,
+  "duration": 120,
+  "ultimate": true,
+  "animation": "ultimate",
+  "particle": "minecraft:soul",
+  "color": "#8030C0",
+  "icon": "DM",
+  "params": {
+    "effects": [
+      {
+        "effect": "minecraft:wither",
+        "amplifier": 1
+      },
+      {
+        "effect": "minecraft:glowing"
+      }
+    ]
+  }
+}

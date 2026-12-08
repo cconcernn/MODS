@@ -1,0 +1,177 @@
+{
+  "available": true,
+  "color": "#E0C060",
+  "icon": "Gd",
+  "class_bonuses": {
+    "armor": 1,
+    "damage_reduction": 0.03
+  },
+  "nodes": [
+    {
+      "id": "provoke",
+      "type": "active",
+      "x": 0,
+      "y": 0,
+      "cost": 1,
+      "requires": [],
+      "level": 10,
+      "rank": "E",
+      "ability": "animegacha:provoke"
+    },
+    {
+      "id": "thick_skin",
+      "type": "stat",
+      "x": 1,
+      "y": 0,
+      "cost": 1,
+      "requires": [
+        "provoke"
+      ],
+      "level": 10,
+      "rank": "E",
+      "bonuses": {
+        "max_health": 2,
+        "armor": 1
+      }
+    },
+    {
+      "id": "shield_bash",
+      "type": "active",
+      "x": 0,
+      "y": 1,
+      "cost": 1,
+      "requires": [
+        "provoke"
+      ],
+      "level": 15,
+      "rank": "E",
+      "ability": "animegacha:shield_bash"
+    },
+    {
+      "id": "steadfast",
+      "type": "passive",
+      "x": 1,
+      "y": 1,
+      "cost": 1,
+      "requires": [
+        "thick_skin"
+      ],
+      "level": 15,
+      "rank": "E",
+      "bonuses": {
+        "knockback_resistance": 0.2,
+        "damage_reduction": 0.04
+      }
+    },
+    {
+      "id": "guardian_wall",
+      "type": "active",
+      "x": 2,
+      "y": 1,
+      "cost": 1,
+      "requires": [
+        "thick_skin"
+      ],
+      "level": 18,
+      "rank": "E",
+      "ability": "animegacha:guardian_wall"
+    },
+    {
+      "id": "bash_mastery",
+      "type": "upgrade",
+      "x": 0,
+      "y": 2,
+      "cost": 1,
+      "requires": [
+        "shield_bash"
+      ],
+      "level": 25,
+      "rank": "D",
+      "upgrade_target": "animegacha:shield_bash",
+      "upgrade": {
+        "damage": 1.4,
+        "cooldown": 0.8
+      }
+    },
+    {
+      "id": "bulwark",
+      "type": "specialization",
+      "x": 1,
+      "y": 2,
+      "cost": 2,
+      "requires": [
+        "steadfast"
+      ],
+      "level": 30,
+      "rank": "C",
+      "bonuses": {
+        "max_health": 6,
+        "armor": 3
+      },
+      "stats": {
+        "VIT": 20
+      }
+    },
+    {
+      "id": "protector",
+      "type": "specialization",
+      "x": 2,
+      "y": 2,
+      "cost": 2,
+      "requires": [
+        "guardian_wall"
+      ],
+      "level": 30,
+      "rank": "C",
+      "bonuses": {
+        "companion_defense": 0.15,
+        "regen": 0.4
+      }
+    },
+    {
+      "id": "wall_mastery",
+      "type": "upgrade",
+      "x": 0,
+      "y": 3,
+      "cost": 1,
+      "requires": [
+        "bash_mastery"
+      ],
+      "level": 40,
+      "rank": "B",
+      "upgrade_target": "animegacha:guardian_wall",
+      "upgrade": {
+        "duration": 1.5
+      }
+    },
+    {
+      "id": "unbreakable",
+      "type": "stat",
+      "x": 1,
+      "y": 3,
+      "cost": 1,
+      "requires": [
+        "bulwark"
+      ],
+      "level": 45,
+      "rank": "B",
+      "bonuses": {
+        "damage_reduction": 0.06,
+        "max_health": 4
+      }
+    },
+    {
+      "id": "fortress",
+      "type": "ultimate",
+      "x": 1,
+      "y": 4,
+      "cost": 3,
+      "requires": [
+        "unbreakable"
+      ],
+      "level": 50,
+      "rank": "A",
+      "ability": "animegacha:fortress"
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "type": "animegacha:area_burst",
+  "category": "magic",
+  "mana": 26,
+  "cooldown": 220,
+  "damage": 7,
+  "range": 10,
+  "radius": 4,
+  "count": 2,
+  "particle": "minecraft:dripping_lava",
+  "color": "#C8202A",
+  "icon": "Bu",
+  "params": {
+    "interval": 10,
+    "launch": 0.3
+  }
+}

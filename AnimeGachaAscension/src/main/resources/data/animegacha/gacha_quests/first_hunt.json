@@ -1,0 +1,19 @@
+{
+  "category": "story",
+  "order": 3,
+  "requirements": {
+    "quest": "astral_awakening"
+  },
+  "objectives": [
+    {
+      "type": "kill",
+      "target": "any_hostile",
+      "count": 15
+    }
+  ],
+  "rewards": {
+    "crystals": 240,
+    "exp": 150,
+    "stat_points": 2
+  }
+}

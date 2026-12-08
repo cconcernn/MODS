@@ -1,0 +1,17 @@
+{
+  "type": "animegacha:projectile",
+  "category": "magic",
+  "mana": 22,
+  "cooldown": 120,
+  "damage": 9,
+  "range": 24,
+  "count": 1,
+  "speed": 1.2,
+  "radius": 2.5,
+  "particle": "minecraft:flame",
+  "color": "#FF7020",
+  "icon": "Fb",
+  "params": {
+    "ignite": 4
+  }
+}

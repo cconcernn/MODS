@@ -1,0 +1,15 @@
+{
+  "type": "animegacha:projectile",
+  "stamina": 20,
+  "cooldown": 160,
+  "damage": 7,
+  "range": 18,
+  "speed": 1.6,
+  "radius": 1.2,
+  "particle": "minecraft:sweep_attack",
+  "color": "#E0E8FF",
+  "icon": "Sw",
+  "params": {
+    "pierce": 1
+  }
+}

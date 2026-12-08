@@ -1,0 +1,23 @@
+{
+  "type": "animegacha:self_buff",
+  "category": "support",
+  "mana": 14,
+  "cooldown": 500,
+  "duration": 240,
+  "particle": "minecraft:damage_indicator",
+  "color": "#C8202A",
+  "icon": "Fz",
+  "affects_allies": false,
+  "params": {
+    "effects": [
+      {
+        "effect": "minecraft:strength",
+        "amplifier": 0
+      },
+      {
+        "effect": "minecraft:haste",
+        "amplifier": 1
+      }
+    ]
+  }
+}

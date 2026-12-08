@@ -1,0 +1,21 @@
+{
+  "category": "bounty",
+  "order": 22,
+  "requirements": {
+    "level": 30
+  },
+  "repeatable": true,
+  "cooldown": 72000,
+  "objectives": [
+    {
+      "type": "kill",
+      "target": "boss",
+      "count": 1
+    }
+  ],
+  "rewards": {
+    "crystals": 480,
+    "seals": 2,
+    "exp": 1500
+  }
+}

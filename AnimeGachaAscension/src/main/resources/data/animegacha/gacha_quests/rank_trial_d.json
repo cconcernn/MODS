@@ -1,0 +1,20 @@
+{
+  "category": "rank_trial",
+  "order": 50,
+  "requirements": {
+    "level": 10
+  },
+  "objectives": [
+    {
+      "type": "kill",
+      "target": "any_hostile",
+      "count": 40
+    }
+  ],
+  "rewards": {
+    "rank": "D",
+    "crystals": 400,
+    "stat_points": 3,
+    "skill_points": 1
+  }
+}

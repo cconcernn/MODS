@@ -1,0 +1,26 @@
+{
+  "category": "inheritance",
+  "order": 80,
+  "requirements": {
+    "character": "animegacha:kakashi",
+    "bond": 4
+  },
+  "objectives": [
+    {
+      "type": "companion_kill",
+      "target": "animegacha:kakashi",
+      "count": 40
+    },
+    {
+      "type": "kill",
+      "target": "elite",
+      "count": 3
+    }
+  ],
+  "rewards": {
+    "exp": 800,
+    "shards": {
+      "animegacha:kakashi": 5
+    }
+  }
+}

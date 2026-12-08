@@ -1,0 +1,177 @@
+{
+  "available": true,
+  "color": "#9B6BFF",
+  "icon": "Mg",
+  "class_bonuses": {
+    "magic_damage": 0.05,
+    "mana_max": 0.2
+  },
+  "nodes": [
+    {
+      "id": "arcane_bolt",
+      "type": "active",
+      "x": 0,
+      "y": 0,
+      "cost": 1,
+      "requires": [],
+      "level": 10,
+      "rank": "E",
+      "ability": "animegacha:arcane_bolt"
+    },
+    {
+      "id": "mana_well",
+      "type": "stat",
+      "x": 1,
+      "y": 0,
+      "cost": 1,
+      "requires": [
+        "arcane_bolt"
+      ],
+      "level": 10,
+      "rank": "E",
+      "bonuses": {
+        "mana_max": 0.3,
+        "mana_regen": 0.5
+      }
+    },
+    {
+      "id": "fire_nova",
+      "type": "active",
+      "x": 0,
+      "y": 1,
+      "cost": 1,
+      "requires": [
+        "arcane_bolt"
+      ],
+      "level": 15,
+      "rank": "E",
+      "ability": "animegacha:fire_nova"
+    },
+    {
+      "id": "focus",
+      "type": "passive",
+      "x": 1,
+      "y": 1,
+      "cost": 1,
+      "requires": [
+        "mana_well"
+      ],
+      "level": 15,
+      "rank": "E",
+      "bonuses": {
+        "magic_damage": 0.08,
+        "cooldown_reduction": 0.05
+      }
+    },
+    {
+      "id": "mana_shield",
+      "type": "active",
+      "x": 2,
+      "y": 1,
+      "cost": 1,
+      "requires": [
+        "mana_well"
+      ],
+      "level": 18,
+      "rank": "E",
+      "ability": "animegacha:mana_shield"
+    },
+    {
+      "id": "frost_field",
+      "type": "active",
+      "x": 0,
+      "y": 2,
+      "cost": 1,
+      "requires": [
+        "fire_nova"
+      ],
+      "level": 25,
+      "rank": "D",
+      "ability": "animegacha:frost_field"
+    },
+    {
+      "id": "pyromancer",
+      "type": "specialization",
+      "x": 1,
+      "y": 2,
+      "cost": 2,
+      "requires": [
+        "focus"
+      ],
+      "level": 30,
+      "rank": "C",
+      "bonuses": {
+        "magic_damage": 0.15
+      },
+      "stats": {
+        "INT": 20
+      }
+    },
+    {
+      "id": "archmage",
+      "type": "specialization",
+      "x": 2,
+      "y": 2,
+      "cost": 2,
+      "requires": [
+        "mana_shield"
+      ],
+      "level": 30,
+      "rank": "C",
+      "bonuses": {
+        "mana_max": 0.5,
+        "mana_regen": 1.0,
+        "cooldown_reduction": 0.05
+      },
+      "stats": {
+        "INT": 15
+      }
+    },
+    {
+      "id": "nova_mastery",
+      "type": "upgrade",
+      "x": 0,
+      "y": 3,
+      "cost": 1,
+      "requires": [
+        "frost_field"
+      ],
+      "level": 40,
+      "rank": "B",
+      "upgrade_target": "animegacha:fire_nova",
+      "upgrade": {
+        "damage": 1.35,
+        "cost": 0.85
+      }
+    },
+    {
+      "id": "arcane_mastery",
+      "type": "upgrade",
+      "x": 1,
+      "y": 3,
+      "cost": 1,
+      "requires": [
+        "pyromancer"
+      ],
+      "level": 45,
+      "rank": "B",
+      "upgrade_target": "animegacha:arcane_bolt",
+      "upgrade": {
+        "damage": 1.5
+      }
+    },
+    {
+      "id": "meteor",
+      "type": "ultimate",
+      "x": 1,
+      "y": 4,
+      "cost": 3,
+      "requires": [
+        "arcane_mastery"
+      ],
+      "level": 50,
+      "rank": "A",
+      "ability": "animegacha:meteor"
+    }
+  ]
+}

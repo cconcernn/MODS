@@ -1,0 +1,28 @@
+{
+  "type": "animegacha:self_buff",
+  "stamina": 40,
+  "cooldown": 2000,
+  "duration": 300,
+  "ultimate": true,
+  "animation": "ultimate",
+  "particle": "minecraft:angry_villager",
+  "color": "#FF3030",
+  "icon": "Fr",
+  "params": {
+    "stance": "rage",
+    "heal": 8,
+    "effects": [
+      {
+        "effect": "minecraft:strength",
+        "amplifier": 1
+      },
+      {
+        "effect": "minecraft:speed"
+      },
+      {
+        "effect": "minecraft:haste",
+        "amplifier": 1
+      }
+    ]
+  }
+}

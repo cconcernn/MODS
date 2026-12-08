@@ -1,0 +1,25 @@
+{
+  "category": "rank_trial",
+  "order": 130,
+  "requirements": {
+    "level": 90
+  },
+  "objectives": [
+    {
+      "type": "kill",
+      "target": "boss",
+      "count": 3
+    },
+    {
+      "type": "character_level",
+      "target": "any",
+      "count": 60
+    }
+  ],
+  "rewards": {
+    "rank": "SS",
+    "crystals": 3200,
+    "stat_points": 3,
+    "skill_points": 1
+  }
+}

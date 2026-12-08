@@ -1,0 +1,16 @@
+{
+  "type": "animegacha:spin",
+  "category": "physical",
+  "stamina": 24,
+  "cooldown": 160,
+  "damage": 6,
+  "radius": 3.5,
+  "count": 3,
+  "particle": "minecraft:sweep_attack",
+  "color": "#E8862E",
+  "icon": "Sp",
+  "params": {
+    "interval": 6,
+    "knockback": 0.6
+  }
+}
