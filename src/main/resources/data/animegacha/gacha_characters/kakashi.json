@@ -15,18 +15,18 @@
   "color": "#8FD8FF",
   "role": "combat",
   "base_stats": {
-    "health": 32,
-    "attack": 6.5,
-    "defense": 2.5,
+    "health": 55.2,
+    "attack": 11.5,
+    "defense": 2.4,
     "speed": 0.34,
-    "magic": 6
+    "magic": 6.3
   },
   "growth": {
-    "health": 1.8,
-    "attack": 0.28,
-    "defense": 0.1,
+    "health": 2.484,
+    "attack": 0.517,
+    "defense": 0.096,
     "speed": 0,
-    "magic": 0.25
+    "magic": 0.283
   },
   "abilities": [
     "kakashi_raikiri",

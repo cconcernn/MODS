@@ -63,7 +63,7 @@ public final class CharacterDefinition {
         List<FormDefinition> f = new ArrayList<>();
         JsonUtil.arr(o, "forms").forEach(e -> f.add(FormDefinition.parse(e.getAsJsonObject(), ns)));
         if (f.stream().noneMatch(FormDefinition::isBase)) {
-            f.add(0, new FormDefinition("base", null, null, 0, 0, Map.of(), List.of(), 0, "", 0xFFFFFF, ""));
+            f.add(0, new FormDefinition("base", null, null, 0, 0, Map.of(), List.of(), 0, "", 0xFFFFFF, "", false));
         }
         this.forms = List.copyOf(f);
         List<CostumeDefinition> c = new ArrayList<>();

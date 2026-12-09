@@ -15,19 +15,19 @@
   "color": "#A0A4B4",
   "role": "combat",
   "base_stats": {
-    "health": 44,
-    "attack": 8,
-    "defense": 4,
+    "health": 65.0,
+    "attack": 10.5,
+    "defense": 3.3,
     "speed": 0.29,
-    "magic": 0,
+    "magic": 1.0,
     "knockback_resistance": 0.6
   },
   "growth": {
-    "health": 2.6,
-    "attack": 0.34,
-    "defense": 0.16,
+    "health": 2.925,
+    "attack": 0.472,
+    "defense": 0.132,
     "speed": 0,
-    "magic": 0
+    "magic": 0.045
   },
   "abilities": [
     "guts_heavy_slash",

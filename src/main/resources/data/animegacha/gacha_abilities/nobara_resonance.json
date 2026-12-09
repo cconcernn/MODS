@@ -1,0 +1,20 @@
+{
+  "type": "animegacha:apply_effect",
+  "category": "magic",
+  "mana": 28,
+  "cooldown": 420,
+  "damage": 10,
+  "range": 16,
+  "duration": 60,
+  "particle": "minecraft:enchanted_hit",
+  "color": "#C06040",
+  "icon": "Rs",
+  "params": {
+    "effects": [
+      {
+        "effect": "minecraft:weakness",
+        "amplifier": 1
+      }
+    ]
+  }
+}

@@ -7,6 +7,44 @@ DIALOGUE_EVENTS = ['greeting', 'battle_start', 'victory', 'hurt', 'night', 'idle
 
 CHARS = []
 
+# 1.1.0 power hierarchy: level-1 base health / damage by rarity (2..6 stars)
+HEALTH_BASE = {2: 20, 3: 30, 4: 45, 5: 65, 6: 90}
+DAMAGE_BASE = {2: 3, 3: 5, 4: 7, 5: 10, 6: 14}
+DEFENSE_BASE = {2: 1, 3: 1.5, 4: 2, 5: 3, 6: 4}
+# combat-class multipliers (health, physical damage, defense, magic as a fraction of the damage base)
+CLASS_MULT = {
+    'berserker': (1.00, 1.10, 0.8, 0.10),
+    'warrior':   (1.05, 1.00, 1.0, 0.30),
+    'swordsman': (1.00, 1.05, 1.1, 0.10),
+    'assassin':  (0.85, 1.15, 0.8, 0.45),
+    'mage':      (0.85, 0.75, 0.8, 0.70),
+    'summoner':  (0.85, 0.70, 0.8, 0.60),
+    'guardian':  (1.30, 0.75, 1.6, 0.20),
+    'marksman':  (0.85, 0.95, 0.8, 0.40),
+    'support':   (0.95, 0.65, 1.0, 0.55),
+    'healer':    (0.90, 0.55, 0.9, 0.60),
+}
+# (6-star L100 with max awakening, form and final boost stays under the vanilla 1024 max-health cap)
+HEALTH_GROWTH, DAMAGE_GROWTH, DEFENSE_GROWTH, MAGIC_GROWTH = 0.045, 0.045, 0.04, 0.045
+
+
+def balance(data):
+    """Overrides health / attack / defense / magic from the rarity x class table; speed and knockback stay per character."""
+    if data.get('hidden'):
+        return
+    r, cls = data['rarity'], data['combat_class']
+    hm, am, dm, mm = CLASS_MULT[cls]
+    hp = round(HEALTH_BASE[r] * hm, 1)
+    atk = round(DAMAGE_BASE[r] * am, 2)
+    df = round(DEFENSE_BASE[r] * dm, 2)
+    mag = round(DAMAGE_BASE[r] * mm * data.pop('magic_bias', 1.0), 2)
+    b = data.setdefault('base_stats', {})
+    b.update(health=hp, attack=atk, defense=df, magic=mag)
+    b.setdefault('speed', 0.3)
+    g = data.setdefault('growth', {})
+    g.update(health=round(hp * HEALTH_GROWTH, 3), attack=round(atk * DAMAGE_GROWTH, 3), defense=round(df * DEFENSE_GROWTH, 3),
+             magic=round(mag * MAGIC_GROWTH, 3), speed=0)
+
 
 def character(cid, data, en, ru):
     """en/ru: dict(name, bio, dialogue{event:[lines]}, stories[...], costumes{}, forms{})"""
@@ -20,6 +58,7 @@ def character(cid, data, en, ru):
         for i, (le, lr) in enumerate(zip(lines, ru_lines)):
             lang(f'dialogue.{NS}.{cid}.{ev}.{i}', le, lr)
     data['dialogue'] = counts
+    balance(data)
     data['stories'] = len(en.get('stories', []))
     for i, (se, sr) in enumerate(zip(en.get('stories', []), ru.get('stories', [])), 1):
         lang(f'character.{NS}.{cid}.story.{i}', se, sr)
@@ -108,7 +147,7 @@ def gen():
 
     # ================================================================== POWER
     character('power', dict(
-        name='Power', anime='chainsaw_man', rarity=4, gender='female', combat_class='warrior', element='blood',
+        name='Power', anime='chainsaw_man', rarity=4, gender='female', combat_class='warrior', element='blood', magic_bias=1.9,
         tags=['devil_hunter', 'fiend', 'demon'], personality='arrogant', color=0xC8202A, role='combat',
         base_stats=dict(health=32, attack=6, defense=2, speed=0.31, magic=4),
         growth=dict(health=1.8, attack=0.27, defense=0.08, speed=0, magic=0.18),
@@ -174,7 +213,7 @@ def gen():
 
     # ================================================================== KAKASHI
     character('kakashi', dict(
-        name='Kakashi Hatake', anime='naruto', rarity=5, gender='male', combat_class='assassin', element='lightning',
+        name='Kakashi Hatake', anime='naruto', rarity=5, gender='male', combat_class='assassin', element='lightning', magic_bias=1.4,
         tags=['ninja', 'leaf_village', 'teacher', 'sharingan'], personality='calm', color=0x8FD8FF, role='combat',
         base_stats=dict(health=32, attack=6.5, defense=2.5, speed=0.34, magic=6),
         growth=dict(health=1.8, attack=0.28, defense=0.1, speed=0, magic=0.25),

@@ -61,7 +61,9 @@ public class CompanionFollowOwnerGoal extends Goal {
     @Override
     public void tick() {
         if (owner == null) return;
-        mob.getLookControl().setLookAt(owner, 10.0F, mob.getMaxHeadXRot());
+        // Look at the owner only when close; while running after them the head faces the path (LookControl
+        // returns the head to the body direction by itself when no look target is set).
+        if (mob.distanceToSqr(owner) < 7.0 * 7.0) mob.getLookControl().setLookAt(owner, 10.0F, mob.getMaxHeadXRot());
         if (--timeToRecalcPath > 0) return;
         timeToRecalcPath = adjustedTickDelay(10);
         double tp = AGConfig.TELEPORT_DISTANCE.get();

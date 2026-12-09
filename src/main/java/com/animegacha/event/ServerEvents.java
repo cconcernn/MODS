@@ -79,6 +79,11 @@ public final class ServerEvents {
             if (!player.getInventory().add(codex)) player.drop(codex, false);
         }
         d.visitedDimensions.add(player.level().dimension().location().toString());
+        if (d.migratedFrom1) {
+            d.migratedFrom1 = false;
+            com.animegacha.AnimeGacha.LOGGER.info("Migrated Anime Gacha data of {} from 1.0.0 (collection: {} characters, crystals: {}, pity kept)",
+                    player.getGameProfile().getName(), d.collection.size(), d.crystals);
+        }
         PartyManager.onLogin(player);
         QuestManager.refresh(player);
         d.markDirty();

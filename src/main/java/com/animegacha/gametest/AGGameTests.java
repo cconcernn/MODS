@@ -68,17 +68,74 @@ public class AGGameTests {
     }
 
     @GameTest(template = T)
-    public static void ratesNormalised(GameTestHelper h) {
+    public static void ratesAreFixedAndTransparent(GameTestHelper h) {
+        double[] expected = {0.50, 0.32, 0.15, 0.027, 0.003};
         for (BannerDefinition b : AGData.BANNERS.values()) {
-            if (GachaService.pool(b).isEmpty()) continue;
-            Map<Integer, Double> r = GachaService.rates(b);
-            double sum = r.values().stream().mapToDouble(Double::doubleValue).sum();
+            List<GachaService.RateLine> table = GachaService.rateTable(b);
+            double sum = table.stream().mapToDouble(GachaService.RateLine::chance).sum();
             check(h, Math.abs(sum - 1.0) < 1e-6, b.id + " rates sum " + sum);
-            for (int rarity : r.keySet()) {
-                int finalRarity = rarity;
-                check(h, GachaService.pool(b).stream().anyMatch(c -> c.rarity == finalRarity), b.id + " has rate for absent rarity " + rarity);
+            for (GachaService.RateLine line : table) {
+                check(h, Math.abs(line.chance() - expected[line.rarity() - 2]) < 1e-9, b.id + " rate of " + line.rarity() + "★ changed: " + line.chance());
             }
         }
+        h.succeed();
+    }
+
+    /** One million rolls without pity must match the configured rates (missing rarities are never moved up). */
+    @GameTest(template = T, timeoutTicks = 400)
+    public static void rateSimulation(GameTestHelper h) {
+        net.minecraft.util.RandomSource rnd = net.minecraft.util.RandomSource.create(12345L);
+        int n = 1_000_000;
+        int[] hits = new int[7];
+        for (int i = 0; i < n; i++) hits[GachaService.rollRarity(0, 0, 0, rnd)]++;
+        double[] expected = {0, 0, 0.50, 0.32, 0.15, 0.027, 0.003};
+        StringBuilder sb = new StringBuilder();
+        for (int r = 2; r <= 6; r++) {
+            double obs = hits[r] / (double) n;
+            double sigma = Math.sqrt(expected[r] * (1 - expected[r]) / n);
+            sb.append(r).append("★=").append(String.format(java.util.Locale.ROOT, "%.4f", obs)).append(' ');
+            check(h, Math.abs(obs - expected[r]) < 5 * sigma + 1e-4, r + "★ observed " + obs + " expected " + expected[r]);
+        }
+        AnimeGacha.LOGGER.info("[gametest] rate simulation (1M rolls, no pity): {}", sb);
+        h.succeed();
+    }
+
+    /** Pity state machine over 500k pulls: max gaps 10 / 80 / 200, a higher result resets the lower counters. */
+    @GameTest(template = T, timeoutTicks = 400)
+    public static void pitySimulation(GameTestHelper h) {
+        net.minecraft.util.RandomSource rnd = net.minecraft.util.RandomSource.create(777L);
+        int p4 = 0, p5 = 0, p6 = 0, max4 = 0, max5 = 0, max6 = 0;
+        int[] hits = new int[7];
+        int n = 500_000;
+        for (int i = 0; i < n; i++) {
+            int r = GachaService.rollRarity(p4, p5, p6, rnd);
+            hits[r]++;
+            p4 = r >= 4 ? 0 : p4 + 1;
+            p5 = r >= 5 ? 0 : p5 + 1;
+            p6 = r >= 6 ? 0 : p6 + 1;
+            max4 = Math.max(max4, p4);
+            max5 = Math.max(max5, p5);
+            max6 = Math.max(max6, p6);
+        }
+        check(h, max4 <= 9, "4★ pity gap " + (max4 + 1));
+        check(h, max5 <= 79, "5★ pity gap " + (max5 + 1));
+        check(h, max6 <= 199, "6★ pity gap " + (max6 + 1));
+        AnimeGacha.LOGGER.info("[gametest] pity simulation (500k pulls): effective 2★ {} 3★ {} 4★ {} 5★ {} 6★ {}; max gaps {}/{}/{}",
+                hits[2] / (double) n, hits[3] / (double) n, hits[4] / (double) n, hits[5] / (double) n, hits[6] / (double) n, max4 + 1, max5 + 1, max6 + 1);
+        h.succeed();
+    }
+
+    @GameTest(template = T)
+    public static void everyRarityHasCharactersOrRewards(GameTestHelper h) {
+        BannerDefinition std = AGData.BANNERS.get(STANDARD);
+        for (int r = 2; r <= 6; r++) {
+            int fr = r;
+            boolean chars = GachaService.pool(std).stream().anyMatch(c -> c.rarity == fr);
+            check(h, chars || !GachaService.tierRewards(r).isEmpty(), r + "★ has neither characters nor reward items");
+        }
+        long low = GachaService.pool(std).stream().filter(c -> c.rarity == 2).count();
+        long mid = GachaService.pool(std).stream().filter(c -> c.rarity == 3).count();
+        check(h, low >= 2 && mid >= 2, "need at least two 2★ and 3★ characters: " + low + "/" + mid);
         h.succeed();
     }
 
@@ -187,11 +244,21 @@ public class AGGameTests {
     public static void companionNeverDuplicates(GameTestHelper h) {
         ServerPlayer p = player(h);
         PlayerData d = AGCapabilities.get(p);
+        d.rank = com.animegacha.player.rank.Rank.SSS;
         ResourceLocation denji = new ResourceLocation(AnimeGacha.MODID, "denji");
         GachaService.grant(p, d, denji, STANDARD);
         check(h, PartyManager.summon(p, denji), "summon failed");
         PartyManager.summon(p, denji);
         PartyManager.summon(p, denji);
+        // "summon party" with a member whose entity is gone (left waiting in an unloaded chunk in 1.0.0)
+        ResourceLocation kobeni = new ResourceLocation(AnimeGacha.MODID, "kobeni");
+        GachaService.grant(p, d, kobeni, STANDARD);
+        d.party.clear(); d.party.add(denji); d.party.add(kobeni);
+        d.active.put(kobeni, new PlayerData.ActiveSummon(java.util.UUID.randomUUID(), java.util.UUID.randomUUID()));
+        PartyManager.summonParty(p);
+        PartyManager.summonParty(p);
+        check(h, PartyManager.findActive(p, kobeni) != null, "summon party did not restore a stale member");
+        PartyManager.recall(p, kobeni);
         h.runAfterDelay(5, () -> {
             long n = p.serverLevel().getEntities(ModEntities.COMPANION.get(), e -> p.getUUID().equals(e.getOwnerUUID()) && !e.isTemporary()).size();
             check(h, n == 1, "expected exactly 1 companion, found " + n);
@@ -264,8 +331,12 @@ public class AGGameTests {
         ServerPlayer p = player(h);
         PlayerData d = AGCapabilities.get(p);
         StringBuilder failures = new StringBuilder();
+        d.rank = com.animegacha.player.rank.Rank.SSS;
         for (CharacterDefinition c : AGData.CHARACTERS.values()) {
             if (c.hidden) continue;
+            GachaService.grant(p, d, c.id, STANDARD);
+            // max level so every ability is unlocked for this smoke test
+            com.animegacha.character.progression.CharacterLeveling.setLevel(p, d.character(c.id), 100);
             GachaService.grant(p, d, c.id, STANDARD);
             if (!PartyManager.summon(p, c.id)) {
                 failures.append(c.id).append(" summon failed ");
@@ -300,6 +371,7 @@ public class AGGameTests {
     public static void companionFightsZombie(GameTestHelper h) {
         ServerPlayer p = player(h);
         PlayerData d = AGCapabilities.get(p);
+        d.rank = com.animegacha.player.rank.Rank.SSS;
         ResourceLocation guts = new ResourceLocation(AnimeGacha.MODID, "guts");
         GachaService.grant(p, d, guts, STANDARD);
         PartyManager.summon(p, guts);
@@ -319,7 +391,7 @@ public class AGGameTests {
     }
 
     @GameTest(template = T)
-    public static void starterQuestGivesTenPull(GameTestHelper h) {
+    public static void starterQuestGivesCompanionNotExcess(GameTestHelper h) {
         ServerPlayer p = player(h);
         PlayerData d = AGCapabilities.get(p);
         LevelManager.ensureInitialised(p);
@@ -327,8 +399,12 @@ public class AGGameTests {
         ResourceLocation q = new ResourceLocation(AnimeGacha.MODID, "astral_awakening");
         check(h, d.quests.containsKey(q) && d.quests.get(q).status == 1, "starter quest not completed automatically");
         long before = d.crystals;
+        int owned = d.collection.size();
         check(h, com.animegacha.quest.QuestManager.claim(p, q), "claim failed");
-        check(h, d.crystals - before >= GachaService.tenCost(AGData.BANNERS.get(STANDARD)), "starter reward below a ten-pull: " + (d.crystals - before));
+        long got = d.crystals - before;
+        check(h, got <= GachaService.singleCost(AGData.BANNERS.get(STANDARD)), "starter gives too many crystals: " + got);
+        check(h, d.collection.size() == owned + 1, "starter companion not granted");
+        check(h, d.collection.keySet().stream().allMatch(id -> AGData.CHARACTERS.get(id).rarity <= 3), "starter companion is above 3★");
         check(h, !com.animegacha.quest.QuestManager.claim(p, q), "claimed twice");
         h.succeed();
     }
@@ -380,6 +456,173 @@ public class AGGameTests {
         check(h, !com.animegacha.player.rank.RankManager.promote(p, com.animegacha.player.rank.Rank.C), "skipped a rank");
         check(h, com.animegacha.player.rank.RankManager.promote(p, com.animegacha.player.rank.Rank.D), "valid promotion refused");
         check(h, d.rank == com.animegacha.player.rank.Rank.D, "rank not D");
+        h.succeed();
+    }
+
+    // ------------------------------------------------------------------ 1.1.0 progression
+
+    private static ResourceLocation id(String path) {
+        return new ResourceLocation(AnimeGacha.MODID, path);
+    }
+
+    @GameTest(template = T, timeoutTicks = 60)
+    public static void rankLockKeepsCharacter(GameTestHelper h) {
+        ServerPlayer p = player(h);
+        PlayerData d = AGCapabilities.get(p);
+        d.rank = com.animegacha.player.rank.Rank.E;
+        GachaService.grant(p, d, id("denji"), STANDARD);
+        check(h, !PartyManager.summon(p, id("denji")), "5★ summoned at rank E");
+        check(h, d.collection.containsKey(id("denji")), "locked character left the collection");
+        d.rank = com.animegacha.player.rank.Rank.B;
+        check(h, PartyManager.summon(p, id("denji")), "5★ not summonable at rank B");
+        PartyManager.recallAll(p);
+        h.succeed();
+    }
+
+    @GameTest(template = T, timeoutTicks = 60)
+    public static void teamCapacityLimitsSummons(GameTestHelper h) {
+        ServerPlayer p = player(h);
+        PlayerData d = AGCapabilities.get(p);
+        d.rank = com.animegacha.player.rank.Rank.E; // capacity 3
+        for (String c : new String[]{"kobeni", "iruka", "hanataro"}) GachaService.grant(p, d, id(c), STANDARD);
+        check(h, PartyManager.summon(p, id("kobeni")) && PartyManager.summon(p, id("iruka")) && PartyManager.summon(p, id("hanataro")), "three 2★ should fit");
+        PartyManager.recall(p, id("hanataro"));
+        d.rank = com.animegacha.player.rank.Rank.D;
+        GachaService.grant(p, d, id("aki"), STANDARD);
+        // D capacity 4: 1 + 1 + 2 = 4 fits
+        check(h, PartyManager.summon(p, id("aki")), "aki should fit capacity 4");
+        PartyManager.recall(p, id("kobeni"));
+        PartyManager.recall(p, id("aki"));
+        GachaService.grant(p, d, id("levi"), STANDARD);
+        check(h, PartyManager.summon(p, id("aki")), "aki re-summon");
+        check(h, !PartyManager.summon(p, id("levi")), "capacity exceeded: 1 + 2 + 2 > 4");
+        PartyManager.recallAll(p);
+        h.succeed();
+    }
+
+    @GameTest(template = T)
+    public static void stagesCapLevelAndAscend(GameTestHelper h) {
+        ServerPlayer p = player(h);
+        PlayerData d = AGCapabilities.get(p);
+        GachaService.grant(p, d, id("aki"), STANDARD);
+        com.animegacha.character.progression.CharacterProgress cp = d.character(id("aki"));
+        com.animegacha.character.progression.CharacterLeveling.addExp(p, id("aki"), 10_000_000L);
+        check(h, cp.level == 20, "stage 0 must cap at 20, level " + cp.level);
+        check(h, !com.animegacha.character.progression.CharacterLeveling.ascend(p, id("aki")), "ascended without rank / stones / trial");
+        d.rank = com.animegacha.player.rank.Rank.D;
+        p.getInventory().add(new net.minecraft.world.item.ItemStack(com.animegacha.registry.ModItems.ASCENSION_STONE.get(), 5));
+        check(h, !com.animegacha.character.progression.CharacterLeveling.ascend(p, id("aki")), "ascended without the trial");
+        int need = com.animegacha.config.AGConfig.stageTrialKills(1);
+        for (int i = 0; i < need + 5; i++) com.animegacha.character.progression.CharacterLeveling.onTrialKill(p, cp);
+        check(h, cp.trialKills == need, "trial kills not capped: " + cp.trialKills);
+        int stones = p.getInventory().countItem(com.animegacha.registry.ModItems.ASCENSION_STONE.get());
+        check(h, com.animegacha.character.progression.CharacterLeveling.ascend(p, id("aki")), "valid ascension refused");
+        check(h, cp.stage == 1 && cp.trialKills == 0, "stage not advanced");
+        int used = stones - p.getInventory().countItem(com.animegacha.registry.ModItems.ASCENSION_STONE.get());
+        check(h, used == com.animegacha.config.AGConfig.stageStones(3, 1), "wrong stone cost " + used);
+        com.animegacha.character.progression.CharacterLeveling.addExp(p, id("aki"), 10_000_000L);
+        check(h, cp.level == 40, "stage 1 must cap at 40, level " + cp.level);
+        h.succeed();
+    }
+
+    @GameTest(template = T)
+    public static void abilitiesUnlockByLevel(GameTestHelper h) {
+        CharacterDefinition kobeni = AGData.CHARACTERS.get(id("kobeni"));
+        ResourceLocation a = kobeni.abilities.get(0);
+        var E = com.animegacha.player.rank.Rank.E;
+        check(h, !com.animegacha.character.progression.Progression.abilityUnlocked(kobeni, a, 1, E, false), "first active unlocked at level 1");
+        check(h, com.animegacha.character.progression.Progression.abilityUnlocked(kobeni, a, 10, E, false), "first active locked at level 10");
+        CharacterDefinition itachi = AGData.CHARACTERS.get(id("itachi"));
+        check(h, !com.animegacha.character.progression.Progression.abilityUnlocked(itachi, itachi.ultimate, 60, com.animegacha.player.rank.Rank.A, false),
+                "6★ ultimate must need rank SS");
+        h.succeed();
+    }
+
+    /** Level-1 base stats follow the rarity hierarchy 20/30/45/65/90 health, 3/5/7/10/14 damage (adjusted by class). */
+    @GameTest(template = T)
+    public static void powerHierarchy(GameTestHelper h) {
+        double[] avgHp = new double[7], avgDmg = new double[7];
+        int[] n = new int[7];
+        var SSS = com.animegacha.player.rank.Rank.SSS;
+        for (CharacterDefinition c : AGData.CHARACTERS.values()) {
+            if (c.hidden) continue;
+            double[] st = com.animegacha.character.progression.Progression.cardStats(c, 1, 0, SSS);
+            avgHp[c.rarity] += st[0];
+            avgDmg[c.rarity] += st[1];
+            n[c.rarity]++;
+            double base = com.animegacha.character.progression.Progression.HEALTH_BASE[c.rarity - 2];
+            check(h, st[0] >= base * 0.8 && st[0] <= base * 1.35, c.id + " level-1 health " + st[0] + " outside its rarity band");
+            // never buffed by the rank seal when the rank is high enough
+            double[] low = com.animegacha.character.progression.Progression.cardStats(c, 1, 0, com.animegacha.player.rank.Rank.E);
+            check(h, low[0] <= st[0] + 1e-6, c.id + " gets more health at a lower rank");
+        }
+        for (int r = 3; r <= 6; r++) {
+            if (n[r] == 0 || n[r - 1] == 0) continue;
+            check(h, avgHp[r] / n[r] > avgHp[r - 1] / n[r - 1], "average health of " + r + "★ not above " + (r - 1) + "★");
+        }
+        h.succeed();
+    }
+
+    @GameTest(template = T)
+    public static void migrationFrom100KeepsEverything(GameTestHelper h) {
+        CompoundTag old = new CompoundTag();
+        old.putInt("version", 1);
+        old.putInt("level", 33);
+        old.putLong("crystals", 4321);
+        old.putInt("pity4", 7);
+        old.putInt("pity5", 55);
+        old.putInt("pity6", 120);
+        old.putString("rank", "C");
+        net.minecraft.nbt.ListTag coll = new net.minecraft.nbt.ListTag();
+        CompoundTag c = new CompoundTag();
+        c.putString("id", "animegacha:denji");
+        c.putInt("level", 47);
+        c.putInt("bond", 6);
+        c.putInt("awakening", 2);
+        coll.add(c);
+        old.put("collection", coll);
+        PlayerData d = new PlayerData();
+        d.load(old);
+        var cp = d.character(id("denji"));
+        check(h, cp != null, "character lost in migration (collection format changed?)");
+        check(h, cp.level == 47 && cp.bond == 6 && cp.awakening == 2, "progress changed: lvl " + cp.level + " bond " + cp.bond + " awk " + cp.awakening);
+        check(h, cp.stage == 2 && cp.level <= com.animegacha.character.progression.Progression.levelCap(cp.stage), "stage not derived: " + cp.stage);
+        check(h, d.crystals == 4321 && d.pity4 == 7 && d.pity5 == 55 && d.pity6 == 120, "currency or pity changed");
+        check(h, d.level == 33 && d.rank == com.animegacha.player.rank.Rank.C, "player level / rank changed");
+        h.succeed();
+    }
+
+    @GameTest(template = T)
+    public static void killCrystalsHaveDailyCap(GameTestHelper h) {
+        PlayerData d = new PlayerData();
+        int cap = com.animegacha.config.AGConfig.DAILY_KILL_CRYSTAL_CAP.get();
+        long total = 0;
+        for (int i = 0; i < 1000; i++) total += com.animegacha.gacha.currency.KillRewards.applyDailyCap(d, 100, 3);
+        check(h, total == cap, "daily total " + total + " != cap " + cap);
+        check(h, com.animegacha.gacha.currency.KillRewards.applyDailyCap(d, 24000 + 100, 3) == 3, "cap did not reset on the next day");
+        ServerPlayer p = player(h);
+        PlayerData pd = AGCapabilities.get(p);
+        net.minecraft.world.entity.monster.Zombie z = h.spawn(net.minecraft.world.entity.EntityType.ZOMBIE, 2, 1, 2);
+        long one = com.animegacha.gacha.currency.KillRewards.onKill(p, pd, z, 1.0);
+        check(h, one >= 1 && one <= 3, "normal mob reward " + one + " outside 1-3");
+        z.getPersistentData().putBoolean(com.animegacha.player.level.ExpRewards.SPAWNER_TAG, true);
+        check(h, com.animegacha.gacha.currency.KillRewards.onKill(p, pd, z, 1.0) == 0, "spawner mob gave crystals");
+        z.discard();
+        h.succeed();
+    }
+
+    @GameTest(template = T)
+    public static void headLookMath(GameTestHelper h) {
+        for (float yaw = -720; yaw <= 720; yaw += 7.5F) {
+            float[] t = com.animegacha.util.HeadLook.target(yaw, yaw / 4, false, false, 70, 40);
+            check(h, Math.abs(t[0]) <= 70.001F && Math.abs(t[1]) <= 40.001F, "target out of limits for " + yaw + ": " + t[0] + "/" + t[1]);
+        }
+        float v = 0;
+        for (int i = 0; i < 200; i++) v = com.animegacha.util.HeadLook.approach(v, 60, 1, 0.35);
+        check(h, Math.abs(v - 60) < 0.5F, "smoothing does not converge: " + v);
+        float step = com.animegacha.util.HeadLook.approach(0, 60, 1, 0.35);
+        check(h, step > 0 && step < 60, "smoothing jumps instantly: " + step);
+        check(h, !Float.isNaN(com.animegacha.util.HeadLook.approach(Float.NaN, 10, 1, 0.35)), "NaN not guarded");
         h.succeed();
     }
 }

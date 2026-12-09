@@ -4,7 +4,9 @@
 
 Файл `world/serverconfig/animegacha-server.toml` (у каждого мира свой). На выделенном сервере его можно один раз положить в `defaultconfigs/`, чтобы новые миры получали те же значения. Forge отслеживает изменения файла и перечитывает его во время игры; мод читает значения при каждом использовании, поэтому большинство параметров действует сразу. Надёжнее всего перезапустить мир.
 
-Описания взяты из комментариев в коде; часть параметров без комментария понятна по имени.
+Описания взяты из комментариев в коде; часть параметров без комментария понятна по имени. Таблицы генерируются из настоящего файла конфига: `python3 tools/docgen/config_md.py <animegacha-server.toml>`.
+
+**Обновление с 1.0.0.** После первого запуска сервера 1.1.0 мод один раз обновляет значения, которые изменились в 1.1.0 (шансы, гарант 6★, цены печатей, доход кристаллов, лимит активных компаньонов), — но только если в них ещё стоит старое значение по умолчанию 1.0.0. Ваши собственные значения не меняются. Файл перезаписывается атомарно, после старта сервера; в логе появляется строка «server config updated for 1.1.0».
 
 ## [general] — Общие
 
@@ -41,6 +43,27 @@
 | `killsBeforePenalty` | `40` | 1 … 10000 | Kills in the same area inside the window before rewards start to decrease |
 | `minMultiplier` | `0.05` | 0.0 … 1.0 |  |
 | `spawnerMultiplier` | `0.25` | 0.0 … 1.0 | Reward multiplier for mobs created by spawners |
+
+## [gacha] — Гача
+
+| Параметр | По умолчанию | Диапазон | Описание |
+|---|---|---|---|
+| `configVersion` | `2` | 0 … 1000 | Internal: used to update old default values when the mod is updated. Do not change. |
+| `singlePullCost` | `160` | 0 … 1000000 |  |
+| `tenPullCost` | `1600` | 0 … 10000000 |  |
+| `rate2Star` | `50.0` | 0.0 … 100.0 | Percent chance per pull (all five are normalised to 100%) |
+| `rate3Star` | `32.0` | 0.0 … 100.0 |  |
+| `rate4Star` | `15.0` | 0.0 … 100.0 |  |
+| `rate5Star` | `2.7` | 0.0 … 100.0 |  |
+| `rate6Star` | `0.3` | 0.0 … 100.0 |  |
+| `pity4Star` | `10` | 1 … 10000 | At the latest on this pull without a 4-star or better result, a 4-star or better is guaranteed |
+| `pity5Star` | `80` | 1 … 10000 | Same for 5-star or better |
+| `pity6Star` | `200` | 1 … 10000 | Same for 6-star. The three counters are independent; a higher result also resets the lower counters |
+| `sealsPerPull` | `1` | 0 … 1000 | Astral Seals earned per pull; seals buy a chosen target character without randomness |
+| `targetSealCost` | `[10, 25, 50, 120, 250]` | список | Seal cost to obtain a chosen character of rarity 2..6 (1 seal per pull = a guaranteed specific character after this many pulls) |
+| `duplicateShards` | `[5, 8, 10, 15, 20]` | список | Soul Shards for a duplicate of rarity 2..6 |
+| `historySize` | `60` | 0 … 1000 |  |
+| `tierRewards` | `["2=animegacha:character_exp_book*2", "3=animegacha:character_exp_book*4", "3=animegacha:ascension_stone*1", "4=animegacha:greater_character_exp_book*1", "4=animegacha:ascension_stone*3", "5=animegacha:greater_character_exp_book*3", "5=animegacha:ascension_stone*8", "6=animegacha:greater_character_exp_book*6", "6=animegacha:ascension_stone*16"]` | список | Rewards for a rolled rarity when no character of that rarity exists in the banner or the standard pool. Format 'rarity=item*count'; several entries per rarity are all given |
 
 ## [attributes] — Бонусы к атрибутам
 
@@ -87,37 +110,27 @@
 | `baseAbilitySlots` | `4` | 1 … 6 |  |
 | `maxAbilitySlots` | `6` | 1 … 6 |  |
 
-## [gacha] — Гача
-
-| Параметр | По умолчанию | Диапазон | Описание |
-|---|---|---|---|
-| `singlePullCost` | `160` | 0 … 1000000 |  |
-| `tenPullCost` | `1600` | 0 … 10000000 |  |
-| `rate2Star` | `40.0` | 0.0 … 100.0 |  |
-| `rate3Star` | `35.0` | 0.0 … 100.0 |  |
-| `rate4Star` | `19.0` | 0.0 … 100.0 |  |
-| `rate5Star` | `5.0` | 0.0 … 100.0 |  |
-| `rate6Star` | `1.0` | 0.0 … 100.0 |  |
-| `pity4Star` | `10` | 1 … 10000 | Guarantee at least 4 stars on this pull number |
-| `pity5Star` | `80` | 1 … 10000 |  |
-| `pity6Star` | `160` | 1 … 10000 |  |
-| `sealsPerPull` | `1` | 0 … 1000 | Astral Seals earned per pull; seals buy a chosen target character without randomness |
-| `targetSealCost` | `[20, 35, 60, 110, 180]` | список | Seal cost for rarity 2..6 |
-| `duplicateShards` | `[5, 8, 10, 15, 20]` | список | Soul Shards for a duplicate of rarity 2..6 |
-| `historySize` | `60` | 0 … 1000 |  |
-
 ## [crystals] — Доход кристаллов
 
 | Параметр | По умолчанию | Диапазон | Описание |
 |---|---|---|---|
 | `multiplier` | `1.0` | 0.0 … 100.0 |  |
-| `killChance` | `0.35` | 0.0 … 1.0 | Chance that a hostile kill gives crystals |
-| `perBoss` | `320` | 0 … 100000 |  |
-| `perNewStructure` | `40` | 0 … 100000 |  |
-| `perNewDimension` | `320` | 0 … 100000 |  |
-| `perAdvancement` | `15` | 0 … 100000 |  |
-| `perPlayerLevel` | `40` | 0 … 100000 |  |
-| `perRankUp` | `800` | 0 … 100000 |  |
+| `killChance` | `1.0` | 0.0 … 1.0 | Chance that a normal hostile kill gives crystals |
+| `normalMob` | `[1, 3]` | список | [min, max] crystals for a normal hostile mob |
+| `eliteMob` | `[5, 15]` | список | [min, max] for an elite enemy (max health >= eliteHealth or tag animegacha:elites) |
+| `miniBoss` | `[30, 80]` | список | [min, max] for a mini-boss (max health >= miniBossHealth or tag animegacha:mini_bosses) |
+| `boss` | `[100, 300]` | список | [min, max] for a boss (forge:bosses / animegacha:bosses tag, Wither, Ender Dragon) |
+| `eliteHealth` | `40.0` | 1.0 … 100000.0 |  |
+| `miniBossHealth` | `150.0` | 1.0 … 100000.0 |  |
+| `dailyKillCap` | `300` | 0 … 1000000 | Max crystals per player per in-game day from normal and elite kills (0 = no cap). Protects against AFK farms |
+| `bossRewardCooldown` | `24000` | 0 … 10000000 | Ticks before the same boss type gives crystals again to the same player (stops wither/dragon farms) |
+| `spawnerMobsGiveCrystals` | `false` | true/false | Whether mobs from spawners give crystals at all |
+| `perBoss` | `320` | 0 … 100000 | Unused since 1.1.0 (see 'boss'); kept so old config files stay valid |
+| `perNewStructure` | `30` | 0 … 100000 | First discovery of a structure type; repeated discoveries of known types give a quarter |
+| `perNewDimension` | `200` | 0 … 100000 | First visit of each dimension (one time) |
+| `perAdvancement` | `10` | 0 … 100000 |  |
+| `perPlayerLevel` | `25` | 0 … 100000 |  |
+| `perRankUp` | `300` | 0 … 100000 |  |
 | `structureCheckInterval` | `100` | 20 … 2400 | Ticks between structure discovery checks per player |
 
 ## [companions] — Компаньоны
@@ -125,7 +138,7 @@
 | Параметр | По умолчанию | Диапазон | Описание |
 |---|---|---|---|
 | `maxPartySize` | `4` | 1 … 12 |  |
-| `maxActiveCompanions` | `2` | 0 … 8 |  |
+| `maxActiveCompanions` | `3` | 0 … 8 | Hard limit of physically summoned companions per player (performance). Team capacity below applies too |
 | `maxCharacterLevel` | `100` | 1 … 1000 |  |
 | `recoveryTicks` | `6000` | 0 … 1000000 | Time a defeated companion needs to recover |
 | `aiAbilityInterval` | `30` | 5 … 1200 | Minimum ticks between companion ability attempts |
@@ -133,6 +146,26 @@
 | `teleportDistance` | `16.0` | 6.0 … 128.0 |  |
 | `damageMultiplier` | `1.0` | 0.0 … 100.0 |  |
 | `healthMultiplier` | `1.0` | 0.01 … 100.0 |  |
+
+## [progression] — Ранги, стадии, вместимость отряда (1.1.0)
+
+| Параметр | По умолчанию | Диапазон | Описание |
+|---|---|---|---|
+| `rankLockMode` | `LOCK` | LOCK, SEAL, OFF | LOCK: characters above the owner's rank stay in the collection but cannot be summoned. SEAL: they can be summoned but fight with the stats of the highest rarity the rank allows and without forms/ultimate. OFF: no rank requirements. |
+| `rankForRarity` | `["E", "D", "C", "B", "A"]` | список | Owner rank needed to use characters of rarity 2..6 |
+| `transformationRank` | `S` |  | Owner rank needed for transformations (advanced forms) |
+| `supremeAbilityRank` | `SS` |  | Owner rank needed for the ultimate abilities of 6-star characters (highest abilities) |
+| `finalFormRank` | `SSS` |  | Owner rank needed for forms marked as final ("final": true) |
+| `teamCostEnabled` | `true` | true/false | Team capacity: each summoned character costs points by rarity, capacity grows with rank |
+| `teamCost` | `[1, 2, 3, 4, 6]` | список | Team cost of rarity 2..6 |
+| `teamCapacity` | `[3, 4, 5, 8, 10, 12, 14, 16]` | список | Team capacity for ranks E, D, C, B, A, S, SS, SSS |
+| `stagesEnabled` | `true` | true/false | Character stages: level caps 20/40/60/80/100; breaking a cap needs Ascension Stones, owner rank and a trial |
+| `stageRank` | `["D", "C", "B", "A"]` | список | Owner rank needed to enter stage 2..5 (levels 21-40, 41-60, 61-80, 81-100) |
+| `stageTrialKills` | `[10, 25, 45, 70]` | список | Trial: enemies the character must defeat while at its level cap, for stage 2..5 |
+| `stageStones` | `[1, 2, 3, 4, 6]` | список | Ascension Stones per stage step for rarity 2..6 (multiplied by the stage number 1..4) |
+| `rarityStatScale` | `[1.0, 1.0, 1.0, 1.0, 1.0]` | список | Extra multiplier on companion health and damage for rarity 2..6 (tuning; 1.0 = the values from the character files) |
+| `rarityExpFactor` | `[0.6, 0.8, 1.0, 1.25, 1.5]` | список | Character exp needed per level for rarity 2..6 (low rarities level up cheaper) |
+| `abilityLevelUnlocks` | `true` | true/false | Abilities unlock with character level (10: 1st active, 20: passive, 40: 2nd active, 60: ultimate, 80: form, ...) |
 
 ## [bond] — Связь
 
@@ -166,6 +199,9 @@
 | `hud.showResourceBars` | `true` | Полосы маны и выносливости |
 | `visuals.skipSummonAnimation` | `false` | Сразу показывать итог призыва |
 | `visuals.particles` | `1.0` | Множитель клиентских частиц мода (0–2) |
+| `visuals.headYawLimit` | `70` | Предел поворота головы компаньона по горизонтали относительно тела, градусы (0–90) |
+| `visuals.headPitchLimit` | `40` | Предел наклона головы вверх/вниз, градусы (0–60) |
+| `visuals.headTurnRate` | `0.35` | Скорость сглаживания поворота головы (0.02–5; меньше — плавнее) |
 
 ## Рекомендации для больших сборок
 

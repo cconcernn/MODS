@@ -54,7 +54,7 @@ assets/<ns>/lang/en_us.json, ru_ru.json            тексты
 | `anime` | строка | Ключ аниме (фильтры, баннеры): текст `anime.animegacha.<anime>` |
 | `rarity` | 2–6 | Редкость |
 | `gender` | `male`/`female`/… | Фильтры, баннеры |
-| `combat_class` | строка | Отображаемый класс бойца: текст `class.animegacha.<combat_class>` (`warrior`, `mage`, `swordsman`, `assassin`, `berserker`, `guardian`, `summoner`) |
+| `combat_class` | строка | Отображаемый класс бойца: текст `class.animegacha.<combat_class>` (`warrior`, `mage`, `swordsman`, `assassin`, `berserker`, `guardian`, `summoner`, `healer`, `support`, `marksman`) |
 | `element`, `personality`, `role` | строки | Метаданные для фильтров и диалогов |
 | `tags` | список | Произвольные теги: баннеры могут собирать пул по тегам |
 | `color` | `"#RRGGBB"` | Цвет имени, рамок, частиц |
@@ -64,7 +64,7 @@ assets/<ns>/lang/en_us.json, ru_ru.json            тексты
 | `abilities` | список id | Активные способности (из `gacha_abilities`; namespace по умолчанию — персонажа) |
 | `passives` | список id | Пассивные способности |
 | `ultimate` | id | Ультимейт |
-| `forms` | список | Формы. Первая — `{"id": "base"}`. Поля: `model`, `texture`, `duration`, `cooldown` (тики), `stat_multipliers` {attack, health, defense, speed, magic}, `abilities` (набор в форме), `particle`, `aura_color`, `animation_suffix` |
+| `forms` | список | Формы. Первая — `{"id": "base"}`. Поля: `model`, `texture`, `duration`, `cooldown` (тики), `final` (true — финальная форма: L100 и ранг SSS; иначе L80 и ранг S), `stat_multipliers` {attack, health, defense, speed, magic}, `abilities` (набор в форме), `particle`, `aura_color`, `animation_suffix` |
 | `costumes` | список | Первый — `{"id": "default"}`. Поля: `model`, `texture`, `shard_cost`, `required_bond`, `required_awakening` |
 | `inheritance` | список | Что игрок может изучить: `ability`, `bond`, `character_level`, `player_level`, `rank`, `awakening`, `quest` |
 | `gifts` | объект | `liked` и `loved`: списки id предметов |
@@ -75,6 +75,33 @@ assets/<ns>/lang/en_us.json, ru_ru.json            тексты
 | `model`, `texture`, `animation` | id ресурса | Переопределение путей. По умолчанию `<ns>:geo/character/<id>.geo.json`, `<ns>:textures/entity/character/<id>.png`, `<ns>:animations/character/<id>.animation.json` |
 
 Если модели или анимации нет, используется встроенная запасная модель (`fallback`), поэтому персонаж никогда не невидим.
+
+### Баланс и открытие способностей (1.1.0)
+
+**Характеристики по редкости.** Сервер не пересчитывает `base_stats` из JSON, но встроенные персонажи генерируются по общей таблице (`tools/datagen/characters.py`, функция `balance`). Ваши персонажи будут вписываться в иерархию, если взять за основу те же значения на 1-м уровне:
+
+| Редкость | Здоровье | Урон | Защита |
+|---|---|---|---|
+| 2★ | 20 | 3 | 1 |
+| 3★ | 30 | 5 | 2 |
+| 4★ | 45 | 7 | 3 |
+| 5★ | 65 | 10 | 4 |
+| 6★ | 90 | 14 | 5 |
+
+Дальше значения умножаются на поправку класса (`CLASS_MULT`): например, у стража больше здоровья и защиты, у лекаря меньше урона. Рост — 4,5 % базы за уровень, чтобы 6★ на 100-м уровне не упирался в лимит здоровья Minecraft (1024). Урон способностей компаньона дополнительно масштабируется по редкости (`DAMAGE_BASE / 10`), поэтому `damage` в способностях задаётся «как для 4–5★».
+
+**Открытие способностей** определяется позицией в списке, отдельных полей не нужно:
+- `abilities[0]` — L10, `abilities[1]` — L40, следующие — L50/L70/L85/L95;
+- `passives[0]` — L20, следующие — L50/L80;
+- `ultimate` — L60 (у 6★ дополнительно ранг владельца SS);
+- формы — L80 и ранг S, формы с `"final": true` — L100 и ранг SSS;
+- способность, переключающая форму (`params.form`), открывается вместе с формой.
+
+Требуемый ранг владельца и стоимость в отряде берутся из редкости (настраиваются в `[progression]`, см. [CONFIG.md](CONFIG.md)). Открытие по уровням можно выключить (`progression.abilityLevelUnlocks=false`).
+
+**Модель.** Голову компаньона поворачивает код через кость `neck`; у своей модели сделайте `neck` дочерней к `body` с пивотом в основании шеи, а `head` — дочерней к `neck` ([BLOCKBENCH.md](BLOCKBENCH.md)). Если `neck` нет, угол записывается в `head` (тоже абсолютным значением), но тогда анимации, двигающие `head`, будут перезаписаны взглядом.
+
+**Пример из мода.** Персонажи 1.1.0 описаны в `tools/datagen/characters_110.py`: способности на существующих типах, 17 событий реплик, 2 истории. Модели — в `tools/modelgen/chars.py` (новые добавляйте в конец `CHARACTERS`, чтобы не сдвинуть текстуры старых).
 
 ### Тексты (`assets/mypack/lang/ru_ru.json` и `en_us.json`)
 

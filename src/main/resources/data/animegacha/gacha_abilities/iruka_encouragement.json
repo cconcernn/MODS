@@ -1,0 +1,23 @@
+{
+  "type": "animegacha:rally",
+  "category": "support",
+  "mana": 12,
+  "cooldown": 500,
+  "duration": 200,
+  "radius": 8,
+  "particle": "minecraft:happy_villager",
+  "color": "#6A8A4A",
+  "icon": "En",
+  "params": {
+    "effects": [
+      {
+        "effect": "minecraft:strength",
+        "amplifier": 0
+      },
+      {
+        "effect": "minecraft:resistance",
+        "amplifier": 0
+      }
+    ]
+  }
+}

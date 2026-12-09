@@ -14,8 +14,14 @@
     }
   ],
   "rewards": {
-    "crystals": 320,
+    "crystals": 150,
     "exp": 500,
-    "active_shards": 2
+    "active_shards": 2,
+    "items": [
+      {
+        "item": "animegacha:ascension_stone",
+        "count": 1
+      }
+    ]
   }
 }

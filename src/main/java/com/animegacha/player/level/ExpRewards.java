@@ -25,6 +25,7 @@ public final class ExpRewards {
     public static final TagKey<EntityType<?>> BOSSES = TagKey.create(Registries.ENTITY_TYPE, new ResourceLocation("animegacha", "bosses"));
     public static final TagKey<EntityType<?>> FORGE_BOSSES = TagKey.create(Registries.ENTITY_TYPE, new ResourceLocation("forge", "bosses"));
     public static final TagKey<EntityType<?>> ELITES = TagKey.create(Registries.ENTITY_TYPE, new ResourceLocation("animegacha", "elites"));
+    public static final TagKey<EntityType<?>> MINI_BOSSES = TagKey.create(Registries.ENTITY_TYPE, new ResourceLocation("animegacha", "mini_bosses"));
     public static final TagKey<EntityType<?>> NO_REWARD = TagKey.create(Registries.ENTITY_TYPE, new ResourceLocation("animegacha", "no_rewards"));
     public static final String SPAWNER_TAG = "animegacha_spawner";
 
@@ -41,8 +42,20 @@ public final class ExpRewards {
         return e instanceof WitherBoss || e instanceof EnderDragon || e.getType().is(BOSSES) || e.getType().is(FORGE_BOSSES);
     }
 
+    /** Reward tier of a creature (crystals). Hostile creatures only, except tagged ones. */
+    public enum Tier { NONE, NORMAL, ELITE, MINIBOSS, BOSS }
+
+    public static Tier tier(LivingEntity e) {
+        if (e.getType().is(NO_REWARD)) return Tier.NONE;
+        if (isBoss(e)) return Tier.BOSS;
+        boolean hostile = e instanceof Enemy;
+        if (e.getType().is(MINI_BOSSES) || hostile && e.getMaxHealth() >= com.animegacha.config.AGConfig.MINIBOSS_HEALTH.get()) return Tier.MINIBOSS;
+        if (e.getType().is(ELITES) || hostile && e.getMaxHealth() >= com.animegacha.config.AGConfig.ELITE_HEALTH.get()) return Tier.ELITE;
+        return hostile ? Tier.NORMAL : Tier.NONE;
+    }
+
     public static boolean isElite(LivingEntity e) {
-        return e.getType().is(ELITES) || e.getMaxHealth() >= 60;
+        return tier(e).ordinal() >= Tier.ELITE.ordinal();
     }
 
     public static double override(EntityType<?> type) {

@@ -19,13 +19,17 @@ import java.util.Random;
  * Purely visual summon animation. Results were already decided and granted by the server before this screen opens.
  * Stages per card: darken -> particles gather -> magic circle -> orb -> rarity flash -> silhouette -> reveal -> info.
  * Ten-pulls show each card in turn, then a summary grid. Any key / click skips the current stage; Esc or "Skip" jumps to the summary.
+ * <p>
+ * Each rarity has its own presentation: 2-star is short and plain, 3-star adds a soft flash, 4-star a pulsing orb,
+ * 5-star golden light rays and a screen shake, 6-star a slower build-up, a double flash, expanding shockwaves and a
+ * starburst. Pulls that gave tier reward items show the items instead of a character.
  */
 public class SummonRevealScreen extends Screen {
     private static final int T_DARK = 10, T_GATHER = 30, T_CIRCLE = 50, T_ORB = 66, T_FLASH = 74, T_SIL = 90, T_REVEAL = 104;
     private final Screen previous;
     private final List<GachaService.PullResult> results;
     private int index;
-    private int t;
+    private float t;
     private boolean summary;
     private final List<float[]> particles = new ArrayList<>();
     private final Random random = new Random();
@@ -40,6 +44,17 @@ public class SummonRevealScreen extends Screen {
             this.summary = false;
             this.t = T_REVEAL;
         }
+    }
+
+    /** Animation speed per rarity: common results resolve quickly, mythic ones take their time. */
+    private static float speed(int rarity) {
+        return switch (rarity) {
+            case 2 -> 1.9F;
+            case 3 -> 1.5F;
+            case 4 -> 1.2F;
+            case 5 -> 1.0F;
+            default -> 0.8F;
+        };
     }
 
     private GachaService.PullResult current() {
@@ -119,15 +134,18 @@ public class SummonRevealScreen extends Screen {
         minecraft.setScreen(previous instanceof AGScreen ? AGScreen.create(0) : previous);
     }
 
+    private int ticksOpen;
+
     @Override
     public void tick() {
+        ticksOpen++;
         GuiUtil.tickDisplays();
         if (summary) return;
-        int before = t;
-        t++;
+        float before = t;
         GachaService.PullResult r = current();
+        t += speed(r.rarity());
         if (t < T_ORB) {
-            for (int i = 0; i < 3; i++) {
+            for (int i = 0; i < (r.rarity() >= 5 ? 5 : r.rarity() >= 4 ? 3 : 2); i++) {
                 double a = random.nextDouble() * Math.PI * 2;
                 double dist = 80 + random.nextDouble() * 80;
                 particles.add(new float[]{(float) (Math.cos(a) * dist), (float) (Math.sin(a) * dist), 0, random.nextFloat()});
@@ -141,7 +159,16 @@ public class SummonRevealScreen extends Screen {
         particles.removeIf(p -> p[2] > 30);
         if (minecraft != null && minecraft.getSoundManager() != null) {
             if (before < T_CIRCLE && t >= T_CIRCLE) minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.AMETHYST_BLOCK_CHIME, 0.8F));
-            if (before < T_FLASH && t >= T_FLASH) minecraft.getSoundManager().play(SimpleSoundInstance.forUI(r.rarity() >= 5 ? SoundEvents.PLAYER_LEVELUP : SoundEvents.EXPERIENCE_ORB_PICKUP, 0.7F + r.rarity() * 0.1F));
+            if (before < T_FLASH && t >= T_FLASH) {
+                var sound = switch (r.rarity()) {
+                    case 6 -> SoundEvents.UI_TOAST_CHALLENGE_COMPLETE;
+                    case 5 -> SoundEvents.PLAYER_LEVELUP;
+                    case 4 -> SoundEvents.AMETHYST_BLOCK_RESONATE;
+                    default -> SoundEvents.EXPERIENCE_ORB_PICKUP;
+                };
+                minecraft.getSoundManager().play(SimpleSoundInstance.forUI(sound, 0.7F + r.rarity() * 0.1F));
+            }
+            if (r.rarity() >= 6 && before < T_ORB && t >= T_ORB) minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.BEACON_ACTIVATE, 0.6F));
         }
         updateButtons();
     }
@@ -161,15 +188,43 @@ public class SummonRevealScreen extends Screen {
 
     private void renderCard(GuiGraphics g, float tt) {
         GachaService.PullResult r = current();
-        CharacterDefinition c = AGData.CHARACTERS.get(r.character());
-        int rc = Theme.rarity(r.rarity());
+        CharacterDefinition c = r.character() == null ? null : AGData.CHARACTERS.get(r.character());
+        int rarity = r.rarity();
+        int rc = Theme.rarity(rarity);
         int cx = width / 2, cy = height / 2;
+        // 5-6 star: screen shake around the flash
+        g.pose().pushPose();
+        if (rarity >= 5 && tt >= T_FLASH - 4 && tt < T_FLASH + 14) {
+            float amp = (rarity >= 6 ? 5F : 2.5F) * (1F - Math.abs(tt - T_FLASH) / 14F);
+            g.pose().translate(Mth.sin(tt * 3.1F) * amp, Mth.cos(tt * 2.3F) * amp, 0);
+        }
         // vertical layout derived from the screen height so the info block never covers the circle or the Next button
         int circleR = (int) (Math.min(width, height) * 0.26F);
-        int infoTop = height - 34 - (r.featured() ? 66 : 54);
+        int infoTop = height - 34 - (r.featured() || r.fromFill() ? 66 : 54);
         int feetY = Math.min(cy + 40, infoTop - (int) (circleR * 0.3F) - 4);
-        // stage colour: neutral violet until the rarity flash, so the result is not spoiled too early
+        // stage colour: neutral violet until the orb forms, so the result is not spoiled too early
         int col = tt < T_ORB ? Theme.ACCENT : rc;
+        // 5-6 star: golden / crimson light rays from the orb
+        if (rarity >= 5 && tt >= T_ORB) {
+            int rays = rarity >= 6 ? 16 : 10;
+            float len = Math.min(1F, (tt - T_ORB) / 20F) * Math.max(width, height) * 0.6F;
+            for (int i = 0; i < rays; i++) {
+                double a = tt * 0.01 * (rarity >= 6 ? -1 : 1) + i * Math.PI * 2 / rays;
+                for (int k = 8; k < (int) len; k += 3) {
+                    int x = cx + (int) (Math.cos(a) * k), y = feetY - 40 + (int) (Math.sin(a) * k);
+                    int alpha = (int) (110 * (1 - k / Math.max(1F, len)));
+                    g.fill(x, y, x + 2, y + 2, Theme.withAlpha(rc, Mth.clamp(alpha, 0, 255)));
+                }
+            }
+        }
+        // 6 star: expanding shockwave rings after the flash
+        if (rarity >= 6 && tt >= T_FLASH) {
+            for (int w = 0; w < 3; w++) {
+                float age = tt - T_FLASH - w * 7;
+                if (age < 0 || age > 30) continue;
+                circle(g, cx, feetY - 40, (int) (age * 9), 1F, age * 0.05F, Theme.withAlpha(rc, (int) (220 * (1 - age / 30F))), 72);
+            }
+        }
         if (results.size() > 1) GuiUtil.centered(g, font, Component.literal((index + 1) + " / " + results.size()), cx, 8, Theme.MUTED);
         // particles gathering
         for (float[] p : particles) {
@@ -194,10 +249,28 @@ public class SummonRevealScreen extends Screen {
                 g.fill(cx - i, feetY - 40 - i, cx + i, feetY - 40 + i, Theme.withAlpha(col, Math.min(255, a / 3)));
             }
         }
-        // rarity flash
-        if (tt >= T_FLASH && tt < T_FLASH + 10) {
-            int a = (int) (200 * (1 - (tt - T_FLASH) / 10F));
-            g.fill(0, 0, width, height, Theme.withAlpha(r.rarity() >= 5 ? rc : 0xFFFFFFFF, Mth.clamp(a, 0, 255)));
+        // rarity flash: none for 2-star, soft white for 3-4, coloured for 5, double for 6
+        if (rarity >= 3 && tt >= T_FLASH && tt < T_FLASH + 10) {
+            int peak = rarity == 3 ? 90 : rarity == 4 ? 150 : 210;
+            int a = (int) (peak * (1 - (tt - T_FLASH) / 10F));
+            g.fill(0, 0, width, height, Theme.withAlpha(rarity >= 5 ? rc : 0xFFFFFFFF, Mth.clamp(a, 0, 255)));
+        }
+        if (rarity >= 6 && tt >= T_FLASH + 12 && tt < T_FLASH + 20) {
+            int a = (int) (160 * (1 - (tt - T_FLASH - 12) / 8F));
+            g.fill(0, 0, width, height, Theme.withAlpha(0xFFFFFFFF, Mth.clamp(a, 0, 255)));
+        }
+        // tier reward items instead of a character
+        if (tt >= T_FLASH && r.isItems()) {
+            int n = Math.max(1, r.items().size());
+            for (int i = 0; i < r.items().size(); i++) {
+                int ix = cx - n * 14 + i * 28 + 6;
+                g.pose().pushPose();
+                g.pose().translate(ix, feetY - 60, 0);
+                g.pose().scale(1.6F, 1.6F, 1F);
+                g.renderItem(r.items().get(i), 0, 0);
+                g.renderItemDecorations(font, r.items().get(i), 0, 0);
+                g.pose().popPose();
+            }
         }
         // silhouette -> reveal
         if (tt >= T_FLASH && c != null) {
@@ -221,7 +294,7 @@ public class SummonRevealScreen extends Screen {
             int iy = infoTop;
             g.pose().pushPose();
             g.pose().translate(0, 0, 400);
-            Component name = c == null ? Component.literal(r.character().toString()) : c.name();
+            Component name = r.isItems() ? Lang.tr("gui.tier_reward") : c == null ? Component.literal(r.character().toString()) : c.name();
             GuiUtil.scaled(g, font, name, cx - (int) (font.width(name) * 1.6F / 2), iy, Theme.withAlpha(rc, Math.max(alpha, 8)), 1.6F);
             iy += 18;
             String stars = "★".repeat(r.rarity());
@@ -232,8 +305,13 @@ public class SummonRevealScreen extends Screen {
                 g.drawString(font, sub, cx - font.width(sub) / 2, iy, Theme.withAlpha(Theme.MUTED, Math.max(alpha, 8)), false);
                 iy += 12;
             }
-            Component status = r.isNew() ? Lang.tr("gui.new_character") : Lang.tr("gui.duplicate_shards", r.shards());
+            Component status = r.isItems() ? Lang.tr("gui.tier_reward_desc") : r.isNew() ? Lang.tr("gui.new_character") : Lang.tr("gui.duplicate_shards", r.shards());
             g.drawString(font, status, cx - font.width(status) / 2, iy, Theme.withAlpha(r.isNew() ? Theme.GOLD : Theme.GOOD, Math.max(alpha, 8)), true);
+            if (r.fromFill()) {
+                iy += 12;
+                Component f = Lang.tr("gui.from_standard_pool");
+                g.drawString(font, f, cx - font.width(f) / 2, iy, Theme.withAlpha(Theme.MUTED, Math.max(alpha, 8)), false);
+            }
             if (r.featured()) {
                 iy += 12;
                 Component f = Lang.tr("gui.featured");
@@ -241,6 +319,7 @@ public class SummonRevealScreen extends Screen {
             }
             g.pose().popPose();
         }
+        g.pose().popPose();
     }
 
     private int rcOr(int col, float tt) {
@@ -274,18 +353,23 @@ public class SummonRevealScreen extends Screen {
         int gy = 26;
         for (int i = 0; i < n; i++) {
             GachaService.PullResult r = results.get(i);
-            CharacterDefinition c = AGData.CHARACTERS.get(r.character());
+            CharacterDefinition c = r.character() == null ? null : AGData.CHARACTERS.get(r.character());
             int x = gx + (i % cols) * (cw + 6), y = gy + (i / cols) * (ch + 6);
             int rc = Theme.rarity(r.rarity());
             g.fill(x, y, x + cw, y + ch, Theme.PANEL);
             g.fillGradient(x + 1, y + 1, x + cw - 1, y + ch - 1, Theme.withAlpha(rc, 0x50), 0x00000000);
             g.renderOutline(x, y, cw, ch, rc);
+            if (r.rarity() >= 5) g.renderOutline(x - 1, y - 1, cw + 2, ch + 2, Theme.withAlpha(rc, 0x80 + (int) (0x7F * Math.abs(Mth.sin((ticksOpen) * 0.1F)))));
             if (c != null) GuiUtil.renderEntity(g, x + cw / 2, y + ch - 24, Math.max(16, ch / 4), 15F, GuiUtil.display(c.id, "base", "default"));
+            if (r.isItems()) for (int k = 0; k < r.items().size(); k++) {
+                g.renderItem(r.items().get(k), x + cw / 2 - r.items().size() * 9 + k * 18 + 1, y + ch / 2 - 16);
+                g.renderItemDecorations(font, r.items().get(k), x + cw / 2 - r.items().size() * 9 + k * 18 + 1, y + ch / 2 - 16);
+            }
             g.fill(x + 1, y + ch - 22, x + cw - 1, y + ch - 1, 0xC0000000);
-            String name = font.plainSubstrByWidth(c == null ? r.character().getPath() : c.name().getString(), cw - 4);
+            String name = font.plainSubstrByWidth(r.isItems() ? Lang.tr("gui.tier_reward").getString() : c == null ? r.character().getPath() : c.name().getString(), cw - 4);
             g.drawString(font, name, x + 2, y + ch - 20, Theme.TEXT, false);
             g.drawString(font, "★" + r.rarity(), x + 2, y + ch - 10, rc, false);
-            String tag = r.isNew() ? "NEW" : "+" + r.shards();
+            String tag = r.isItems() ? "" : r.isNew() ? "NEW" : "+" + r.shards();
             g.drawString(font, tag, x + cw - 2 - font.width(tag), y + ch - 10, r.isNew() ? Theme.GOLD : Theme.GOOD, false);
         }
     }

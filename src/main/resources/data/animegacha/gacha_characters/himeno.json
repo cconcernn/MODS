@@ -1,0 +1,79 @@
+{
+  "name": "Himeno",
+  "anime": "chainsaw_man",
+  "rarity": 3,
+  "gender": "female",
+  "combat_class": "support",
+  "element": "ghost",
+  "tags": [
+    "devil_hunter",
+    "public_safety",
+    "contractor"
+  ],
+  "personality": "playful",
+  "color": "#9AA8C0",
+  "role": "combat",
+  "base_stats": {
+    "speed": 0.32,
+    "knockback_resistance": 0.0,
+    "health": 28.5,
+    "attack": 3.25,
+    "defense": 1.5,
+    "magic": 2.75
+  },
+  "growth": {
+    "health": 1.282,
+    "attack": 0.146,
+    "defense": 0.06,
+    "magic": 0.124,
+    "speed": 0
+  },
+  "abilities": [
+    "himeno_ghost_grip",
+    "himeno_smoke_step"
+  ],
+  "passives": [],
+  "forms": [
+    {
+      "id": "base"
+    }
+  ],
+  "costumes": [
+    {
+      "id": "default"
+    }
+  ],
+  "inheritance": [],
+  "gifts": {
+    "liked": [
+      "minecraft:bread",
+      "minecraft:apple"
+    ],
+    "loved": [
+      "minecraft:cake"
+    ]
+  },
+  "scale": 1.0,
+  "obtain": {
+    "gacha": true
+  },
+  "dialogue": {
+    "greeting": 2,
+    "battle_start": 1,
+    "victory": 1,
+    "hurt": 1,
+    "idle": 2,
+    "night": 1,
+    "owner_low_health": 1,
+    "new_dimension": 1,
+    "gift": 1,
+    "gift_loved": 1,
+    "recall": 1,
+    "bond_up": 1,
+    "talk_low": 1,
+    "talk_mid": 1,
+    "talk_high": 1,
+    "defeat": 1
+  },
+  "stories": 2
+}

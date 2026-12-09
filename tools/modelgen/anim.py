@@ -137,4 +137,9 @@ STYLES = {
     'denji': dict(swagger=1.6), 'power': dict(swagger=1.8, cast='magic'), 'kakashi': dict(swagger=0.6, cast='magic'),
     'itachi': dict(swagger=0.3, cast='magic'), 'guts': dict(heavy=True, swagger=0.5), 'asta': dict(swagger=1.8),
     'astral_spirit': dict(swagger=1.0, cast='magic'), 'fallback': dict(),
+    'kobeni': dict(swagger=0.4), 'iruka': dict(swagger=0.8, cast='magic'), 'konohamaru': dict(swagger=1.7, cast='magic'),
+    'hanataro': dict(swagger=0.3, cast='magic'), 'aki': dict(swagger=0.5), 'himeno': dict(swagger=1.1, cast='magic'),
+    'shikamaru': dict(swagger=0.2, cast='magic'), 'rock_lee': dict(swagger=1.9), 'levi': dict(swagger=0.4),
+    'kishibe': dict(swagger=0.6), 'gaara': dict(heavy=True, swagger=0.2, cast='magic'), 'nobara': dict(swagger=1.4, cast='magic'),
+    'noelle': dict(swagger=1.0, cast='magic'), 'tanjiro': dict(swagger=1.0),
 }

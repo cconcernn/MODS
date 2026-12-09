@@ -1,0 +1,16 @@
+{
+  "type": "animegacha:shield",
+  "category": "support",
+  "mana": 20,
+  "cooldown": 420,
+  "damage": 8,
+  "duration": 160,
+  "radius": 6,
+  "affects_allies": true,
+  "particle": "minecraft:falling_dust",
+  "color": "#D8B070",
+  "icon": "Ss",
+  "params": {
+    "stance": "guard"
+  }
+}

@@ -43,6 +43,8 @@ public final class QuestDefinition {
     public final List<ItemReward> rewardItems;
     public final String rewardRank;
     public final int rewardBond;
+    /** Rarities of a random starter character given as reward (e.g. [2, 3]); empty = none. */
+    public final List<Integer> rewardRandomCharacter;
     public final boolean repeatable;
     public final int cooldownTicks;
 
@@ -84,6 +86,9 @@ public final class QuestDefinition {
         this.rewardItems = List.copyOf(items);
         this.rewardRank = JsonUtil.str(w, "rank", "");
         this.rewardBond = JsonUtil.integer(w, "bond", 0);
+        List<Integer> rc = new ArrayList<>();
+        JsonUtil.arr(w, "random_character").forEach(e -> rc.add(e.getAsInt()));
+        this.rewardRandomCharacter = List.copyOf(rc);
         this.repeatable = JsonUtil.bool(o, "repeatable", false);
         this.cooldownTicks = JsonUtil.integer(o, "cooldown", 0);
     }

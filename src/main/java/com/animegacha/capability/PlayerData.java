@@ -13,7 +13,7 @@ import java.util.*;
  * versioned via {@link #DATA_VERSION} with migration in {@link #load(CompoundTag)}.
  */
 public final class PlayerData {
-    public static final int DATA_VERSION = 1;
+    public static final int DATA_VERSION = 2; // 2 = 1.1.0 (character stages)
     public static final int MAX_SLOTS = 6;
 
     // ---------- player progression
@@ -62,11 +62,13 @@ public final class PlayerData {
     public transient boolean resourcesDirty = true;
     public transient Map<String, Double> bonusCache = null;
     public transient CompoundTag derived = new CompoundTag();
+    public transient boolean migratedFrom1 = false;
 
-    public record HistoryEntry(ResourceLocation character, int rarity, ResourceLocation banner, long time, boolean isNew) {
+    /** character is null for a pull that gave tier reward items. */
+    public record HistoryEntry(@javax.annotation.Nullable ResourceLocation character, int rarity, ResourceLocation banner, long time, boolean isNew) {
         CompoundTag save() {
             CompoundTag t = new CompoundTag();
-            t.putString("c", character.toString());
+            t.putString("c", character == null ? "" : character.toString()); // empty = tier reward items
             t.putInt("r", rarity);
             if (banner != null) t.putString("b", banner.toString());
             t.putLong("t", time);
@@ -75,8 +77,9 @@ public final class PlayerData {
         }
 
         static HistoryEntry load(CompoundTag t) {
-            ResourceLocation c = ResourceLocation.tryParse(t.getString("c"));
-            if (c == null) return null;
+            String cs = t.getString("c");
+            ResourceLocation c = cs.isEmpty() ? null : ResourceLocation.tryParse(cs);
+            if (c == null && !cs.isEmpty()) return null;
             return new HistoryEntry(c, t.getInt("r"), t.contains("b") ? ResourceLocation.tryParse(t.getString("b")) : null, t.getLong("t"), t.getBoolean("n"));
         }
     }
@@ -311,6 +314,10 @@ public final class PlayerData {
 
         // ---- migrations: version 0 (pre-release) had no stat initialisation flag
         if (version < 1 && !statsInitialised && Arrays.stream(stats).sum() > 0) statsInitialised = true;
+        // version 1 (1.0.0) -> 2 (1.1.0): character stages are derived from levels in CharacterProgress.load, so every
+        // owned character keeps its level, exp, bond, awakening, shards, costumes and equipment. Pity counters, crystals,
+        // seals, history, stats, skills and quests are read unchanged above. Counted once for the server log.
+        if (version >= 1 && version < 2 && !collection.isEmpty()) migratedFrom1 = true;
         bonusCache = null;
         dirty = true;
     }

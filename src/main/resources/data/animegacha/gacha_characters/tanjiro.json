@@ -1,0 +1,81 @@
+{
+  "name": "Tanjiro Kamado",
+  "anime": "demon_slayer",
+  "rarity": 4,
+  "gender": "male",
+  "combat_class": "swordsman",
+  "element": "water",
+  "tags": [
+    "demon_slayer_corps",
+    "swordsman",
+    "protagonist"
+  ],
+  "personality": "kind",
+  "color": "#3070C0",
+  "role": "combat",
+  "base_stats": {
+    "speed": 0.33,
+    "knockback_resistance": 0.2,
+    "health": 45.0,
+    "attack": 7.35,
+    "defense": 2.2,
+    "magic": 0.7
+  },
+  "growth": {
+    "health": 2.025,
+    "attack": 0.331,
+    "defense": 0.088,
+    "magic": 0.032,
+    "speed": 0
+  },
+  "abilities": [
+    "tanjiro_water_wheel",
+    "tanjiro_constant_flux"
+  ],
+  "passives": [],
+  "forms": [
+    {
+      "id": "base"
+    }
+  ],
+  "costumes": [
+    {
+      "id": "default"
+    }
+  ],
+  "inheritance": [],
+  "gifts": {
+    "liked": [
+      "minecraft:bread",
+      "minecraft:apple"
+    ],
+    "loved": [
+      "minecraft:cake"
+    ]
+  },
+  "scale": 1.0,
+  "obtain": {
+    "gacha": true
+  },
+  "ultimate": "tanjiro_hinokami",
+  "dialogue": {
+    "greeting": 2,
+    "battle_start": 1,
+    "victory": 1,
+    "hurt": 1,
+    "idle": 2,
+    "night": 1,
+    "owner_low_health": 1,
+    "new_dimension": 1,
+    "gift": 1,
+    "gift_loved": 1,
+    "recall": 1,
+    "bond_up": 1,
+    "talk_low": 1,
+    "talk_mid": 1,
+    "talk_high": 1,
+    "ultimate": 1,
+    "defeat": 1
+  },
+  "stories": 2
+}

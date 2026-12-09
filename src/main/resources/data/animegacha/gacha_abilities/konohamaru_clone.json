@@ -1,0 +1,14 @@
+{
+  "type": "animegacha:clone",
+  "category": "magic",
+  "mana": 20,
+  "cooldown": 900,
+  "duration": 200,
+  "count": 1,
+  "particle": "minecraft:cloud",
+  "color": "#F08A24",
+  "icon": "Cl",
+  "params": {
+    "character": "animegacha:konohamaru"
+  }
+}

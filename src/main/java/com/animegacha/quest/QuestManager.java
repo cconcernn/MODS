@@ -318,6 +318,23 @@ public final class QuestManager {
         return true;
     }
 
+    /**
+     * Tutorial reward: one random gacha character of the given rarities (preferring one not owned yet). Uses the normal
+     * grant path, so a duplicate becomes Soul Shards and the reveal screen is shown.
+     */
+    private static void giveStarterCharacter(ServerPlayer player, PlayerData d, List<Integer> rarities) {
+        List<com.animegacha.character.data.CharacterDefinition> pool = new ArrayList<>();
+        for (com.animegacha.character.data.CharacterDefinition c : com.animegacha.data.AGData.CHARACTERS.values())
+            if (c.gacha && !c.hidden && rarities.contains(c.rarity)) pool.add(c);
+        if (pool.isEmpty()) return;
+        List<com.animegacha.character.data.CharacterDefinition> fresh = new ArrayList<>(pool);
+        fresh.removeIf(c -> d.collection.containsKey(c.id));
+        List<com.animegacha.character.data.CharacterDefinition> from = fresh.isEmpty() ? pool : fresh;
+        var pick = from.get(player.getRandom().nextInt(from.size()));
+        var r = com.animegacha.gacha.GachaService.grant(player, d, pick.id, null);
+        com.animegacha.network.AGNetwork.sendTo(player, new com.animegacha.network.packets.GachaResultPacket(null, List.of(r)));
+    }
+
     /** LUK gives a transparent bonus chance on this mod's own quest rewards only (never on gacha odds). */
     public static double luckBonus(PlayerData d) {
         return AGMath.diminishing(d.stat(Stat.LUK), AGConfig.LUCK_BONUS_PER_LUK.get(), AGConfig.MAX_LUCK_BONUS.get())
@@ -355,6 +372,7 @@ public final class QuestManager {
             ItemStack st = new ItemStack(item, count);
             if (!player.getInventory().add(st)) player.drop(st, false);
         }
+        if (!q.rewardRandomCharacter.isEmpty()) giveStarterCharacter(player, d, q.rewardRandomCharacter);
         if (lucky) player.sendSystemMessage(Lang.tr("msg.lucky_bonus").withStyle(st -> st.withColor(0xD9C46A)));
         if (!q.rewardRank.isEmpty()) RankManager.promote(player, Rank.byName(q.rewardRank));
         d.addCounter("quests", 1);

@@ -33,6 +33,9 @@ public final class CharacterProgress {
     public long obtainedAt = 0;
     public long activeTicks = 0;
     public int duplicates = 0;
+    /** 1.1.0: stage 0..4 (level cap 20/40/60/80/100) and kills counted at the level cap for the stage trial. */
+    public int stage = 0;
+    public int trialKills = 0;
 
     public CharacterProgress(ResourceLocation id) {
         this.id = id;
@@ -73,6 +76,8 @@ public final class CharacterProgress {
         t.putLong("obtainedAt", obtainedAt);
         t.putLong("activeTicks", activeTicks);
         t.putInt("duplicates", duplicates);
+        t.putInt("stage", stage);
+        t.putInt("trialKills", trialKills);
         return t;
     }
 
@@ -103,6 +108,9 @@ public final class CharacterProgress {
         p.obtainedAt = t.getLong("obtainedAt");
         p.activeTicks = t.getLong("activeTicks");
         p.duplicates = t.getInt("duplicates");
+        // 1.0.0 saves have no stage: derive it from the level so no level is ever lost (see PlayerData migration)
+        p.stage = t.contains("stage") ? Math.max(0, Math.min(4, t.getInt("stage"))) : Progression.stageForLevel(p.level);
+        p.trialKills = t.getInt("trialKills");
         return p;
     }
 }

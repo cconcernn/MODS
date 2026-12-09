@@ -35,6 +35,7 @@ public final class RankManager {
         player.server.getPlayerList().broadcastSystemMessage(Lang.tr("msg.rank_up_broadcast", player.getDisplayName(), target.name(), title)
                 .withStyle(s -> s.withColor(target.color)), false);
         AttributeManager.apply(player);
+        com.animegacha.party.PartyManager.refreshAll(player);
         QuestManager.refresh(player);
         return true;
     }
@@ -44,6 +45,7 @@ public final class RankManager {
         PlayerData d = AGCapabilities.get(player);
         d.rank = rank;
         d.markDirty();
+        com.animegacha.party.PartyManager.refreshAll(player);
         QuestManager.refresh(player);
     }
 }

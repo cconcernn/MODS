@@ -1,0 +1,79 @@
+{
+  "name": "Aki Hayakawa",
+  "anime": "chainsaw_man",
+  "rarity": 3,
+  "gender": "male",
+  "combat_class": "swordsman",
+  "element": "curse",
+  "tags": [
+    "devil_hunter",
+    "public_safety",
+    "contractor"
+  ],
+  "personality": "serious",
+  "color": "#404858",
+  "role": "combat",
+  "base_stats": {
+    "speed": 0.3,
+    "knockback_resistance": 0.0,
+    "health": 30.0,
+    "attack": 5.25,
+    "defense": 1.65,
+    "magic": 1.0
+  },
+  "growth": {
+    "health": 1.35,
+    "attack": 0.236,
+    "defense": 0.066,
+    "magic": 0.045,
+    "speed": 0
+  },
+  "abilities": [
+    "aki_sword_strike",
+    "aki_fox_bite"
+  ],
+  "passives": [],
+  "forms": [
+    {
+      "id": "base"
+    }
+  ],
+  "costumes": [
+    {
+      "id": "default"
+    }
+  ],
+  "inheritance": [],
+  "gifts": {
+    "liked": [
+      "minecraft:bread",
+      "minecraft:apple"
+    ],
+    "loved": [
+      "minecraft:cake"
+    ]
+  },
+  "scale": 1.0,
+  "obtain": {
+    "gacha": true
+  },
+  "dialogue": {
+    "greeting": 2,
+    "battle_start": 1,
+    "victory": 1,
+    "hurt": 1,
+    "idle": 2,
+    "night": 1,
+    "owner_low_health": 1,
+    "new_dimension": 1,
+    "gift": 1,
+    "gift_loved": 1,
+    "recall": 1,
+    "bond_up": 1,
+    "talk_low": 1,
+    "talk_mid": 1,
+    "talk_high": 1,
+    "defeat": 1
+  },
+  "stories": 2
+}

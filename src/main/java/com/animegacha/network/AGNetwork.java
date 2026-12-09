@@ -16,7 +16,7 @@ import net.minecraftforge.network.PacketDistributor;
 import net.minecraftforge.network.simple.SimpleChannel;
 
 public final class AGNetwork {
-    private static final String VERSION = "1";
+    private static final String VERSION = "2"; // 1.1.0: gacha result packet carries item rewards
     public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(new ResourceLocation(AnimeGacha.MODID, "main"),
             () -> VERSION, VERSION::equals, VERSION::equals);
 

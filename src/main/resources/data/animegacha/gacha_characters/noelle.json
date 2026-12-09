@@ -1,0 +1,81 @@
+{
+  "name": "Noelle Silva",
+  "anime": "black_clover",
+  "rarity": 4,
+  "gender": "female",
+  "combat_class": "mage",
+  "element": "water",
+  "tags": [
+    "magic_knight",
+    "black_bulls",
+    "royal"
+  ],
+  "personality": "proud",
+  "color": "#40A8E0",
+  "role": "combat",
+  "base_stats": {
+    "speed": 0.3,
+    "knockback_resistance": 0.0,
+    "health": 38.2,
+    "attack": 5.25,
+    "defense": 1.6,
+    "magic": 4.9
+  },
+  "growth": {
+    "health": 1.719,
+    "attack": 0.236,
+    "defense": 0.064,
+    "magic": 0.221,
+    "speed": 0
+  },
+  "abilities": [
+    "noelle_sea_dragon",
+    "noelle_water_dome"
+  ],
+  "passives": [
+    "noelle_royal_pride"
+  ],
+  "forms": [
+    {
+      "id": "base"
+    }
+  ],
+  "costumes": [
+    {
+      "id": "default"
+    }
+  ],
+  "inheritance": [],
+  "gifts": {
+    "liked": [
+      "minecraft:bread",
+      "minecraft:apple"
+    ],
+    "loved": [
+      "minecraft:cake"
+    ]
+  },
+  "scale": 1.0,
+  "obtain": {
+    "gacha": true
+  },
+  "dialogue": {
+    "greeting": 2,
+    "battle_start": 1,
+    "victory": 1,
+    "hurt": 1,
+    "idle": 2,
+    "night": 1,
+    "owner_low_health": 1,
+    "new_dimension": 1,
+    "gift": 1,
+    "gift_loved": 1,
+    "recall": 1,
+    "bond_up": 1,
+    "talk_low": 1,
+    "talk_mid": 1,
+    "talk_high": 1,
+    "defeat": 1
+  },
+  "stories": 2
+}

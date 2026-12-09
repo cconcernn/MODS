@@ -75,14 +75,8 @@ public final class CombatEvents {
         long exp = Math.round(ExpRewards.baseExp(victim) * mult);
         boolean boss = ExpRewards.isBoss(victim);
         if (exp > 0) LevelManager.addExp(player, exp);
-        if (boss) {
-            CurrencyManager.add(player, AGConfig.CRYSTALS_PER_BOSS.get(), "boss");
-            d.addCounter("boss_kills", 1);
-        } else if (victim instanceof Enemy && player.getRandom().nextDouble() < AGConfig.CRYSTAL_KILL_CHANCE.get() * mult) {
-            long c = Math.max(1, Math.min(60, Math.round(2 * Math.pow(ExpRewards.difficulty(victim), 0.7))));
-            if (ExpRewards.isElite(victim)) c += 10;
-            CurrencyManager.add(player, c, "kill");
-        }
+        if (boss) d.addCounter("boss_kills", 1);
+        com.animegacha.gacha.currency.KillRewards.onKill(player, d, victim, mult);
         d.addCounter("kills", 1);
         QuestManager.onKill(player, victim);
         // shared progress for active companions nearby ("fighting together")
@@ -91,6 +85,11 @@ public final class CombatEvents {
             if (c == null || c.level() != victim.level() || c.distanceToSqr(victim) > 32 * 32) continue;
             CharacterLeveling.addExp(player, id, Math.max(1, Math.round(exp * (c == companion ? 0.8 : 0.5))));
             if (player.getRandom().nextInt(3) == 0) BondManager.add(player, id, 1);
+            // stage trial: fights won at the level cap (farm-reduced kills do not count)
+            if (exp > 0 && mult >= 0.5) {
+                CharacterProgress tp = d.character(id);
+                if (tp != null) CharacterLeveling.onTrialKill(player, tp);
+            }
             if (c == companion) {
                 CharacterProgress p = d.character(id);
                 if (p != null) p.kills++;

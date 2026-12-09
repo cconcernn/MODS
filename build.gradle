@@ -40,6 +40,8 @@ minecraft {
             // optional: -PagQuickPlayMp=localhost:25565 joins a server directly, -PagUser=<name> sets the offline user name
             if (project.hasProperty('agQuickPlayMp')) args '--quickPlayMultiplayer', project.property('agQuickPlayMp')
             if (project.hasProperty('agUser')) args '--username', project.property('agUser')
+            // -PagDebugHead logs companion head angles (CompanionModel)
+            if (project.hasProperty('agDebugHead')) property 'animegacha.debugHead', 'true'
         }
         server {
             property 'forge.enabledGameTestNamespaces', mod_id

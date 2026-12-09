@@ -118,7 +118,8 @@ def skeleton(m, P, arm_w=4, slim=False):
     m.bone('right_leg', 'root', (-1.9, 12, 0))
     m.bone('left_leg', 'root', (1.9, 12, 0))
     m.bone('body', 'root', (0, 12, 0))
-    m.bone('head', 'body', (0, 24, 0))
+    m.bone('neck', 'body', (0, 24, 0))  # look-at rotation is applied here (code), never by animations
+    m.bone('head', 'neck', (0, 24, 0))
     m.bone('right_arm', 'body', (-5, 22, 0))
     m.bone('left_arm', 'body', (5, 22, 0))
     m.bone('item_right', 'right_arm', (-6, 13, -1), rotation=(-90, 0, 0))
@@ -389,6 +390,274 @@ def fallback():
     return m
 
 
+# ------------------------------------------------------------------ 1.1.0 characters
+
+def checker(c1, c2, size=2):
+    def paint(img, x, y, w, h, mat):
+        px = img.load()
+        a, b = hexc(c1), hexc(c2)
+        for i in range(w):
+            for j in range(h):
+                px[x + i, y + j] = a if ((i // size) + (j // size)) % 2 == 0 else b
+    return paint
+
+
+def suit(m, P_face, hair_color, leg='#1C1C24', slim=False, jacket='#1C1C22', shirt='#F4F4F0', tie='#151518'):
+    """Public Safety style suit: dark jacket open over a white shirt and a dark tie."""
+    P = base_palette(face=P_face, body=shirt, arm=jacket,
+                     body_faces={'front': combo(stripe_v(jacket, 0, 2), stripe_v(jacket, 6, 8), stripe_v(tie, 3, 5, 0, 9)),
+                                 'back': lambda img, x, y, w, h, mat: stripe_v(jacket, 0, w)(img, x, y, w, h, mat),
+                                 'side1': lambda img, x, y, w, h, mat: stripe_v(jacket, 0, w)(img, x, y, w, h, mat),
+                                 'side2': lambda img, x, y, w, h, mat: stripe_v(jacket, 0, w)(img, x, y, w, h, mat)},
+                     leg=leg)
+    skeleton(m, P, slim=slim)
+    return Mat(hair_color, noise=6)
+
+
+def leaf_vest(m, color='#4A6A3A'):
+    m.cube('body', (-4, 13, -2), (8, 10, 4), Mat(color, noise=4, faces={'front': combo(stripe_h(shade_hex(color, 1.15), 2, 4), stripe_v(shade_hex(color, 0.75), 3, 5))}), inflate=0.3)
+    m.cube('body', (-4, 22, -2), (8, 2, 4), Mat(color, noise=3), inflate=0.45)  # collar
+
+
+def shade_hex(h, f):
+    c = shade(hexc(h), f)
+    return '#%02X%02X%02X' % c[:3]
+
+
+def headband(m, y=29, color='#202840', plate=True, inflate=0.35):
+    m.cube('head', (-4, y, -4), (8, 1.5, 8), Mat(color, noise=3), inflate=inflate)
+    if plate:
+        m.cube('head', (-2.5, y, -4.5), (5, 1.5, 1), Mat('#A8B0B8', noise=2, faces={'front': stripe_h('#606870', 0, 1)}), inflate=0.1)
+
+
+def kobeni(costume='default'):
+    m = Model('kobeni')
+    hair = suit(m, face_painter('#4A3020', brow='#3A2418', mouth='#B06058'), '#3A2418', slim=True)
+    hair_block(m, hair, top=2, back=6, sides=5, fringe=2)
+    m.cube('head', (-1.5, 25, 4.2), (3, 3, 2), hair)  # small low ponytail
+    m.cube('head', (-0.5, 22, 4.6), (1, 3, 1), hair)
+    return m
+
+
+def iruka(costume='default'):
+    m = Model('iruka')
+    scar = dots('#B07868', [(2, 5), (3, 5), (4, 5), (5, 5)])
+    P = base_palette(face=combo(face_painter('#3A2A20', brow='#2A1A14'), scar), body='#283048', arm='#283048', leg='#283048', shoe='#1A1E28')
+    skeleton(m, P)
+    leaf_vest(m)
+    hair = Mat('#3A2418', noise=6)
+    hair_block(m, hair, top=2, back=4, sides=2, fringe=1)
+    headband(m)
+    m.cube('head', (-1, 31, 3), (2, 2, 3), hair)   # high ponytail
+    m.cube('head', (-1, 29, 5.5), (2, 4, 2), hair, rotation=(30, 0, 0), pivot=(0, 33, 5))
+    return m
+
+
+def konohamaru(costume='default'):
+    m = Model('konohamaru')
+    P = base_palette(face=face_painter('#3A2A20', brow='#3A2418', mouth='#B06050'), body='#D8C890', arm='#D8C890', leg='#5A6A80', shoe='#283048',
+                     body_faces={'front': dots('#C04020', [(3, 3), (4, 3), (3, 4), (4, 4)])})
+    skeleton(m, P)
+    hair = Mat('#4A3020', noise=7)
+    hair_block(m, hair, top=2, back=4, sides=2, fringe=1)
+    for (x, z, rx, rz) in [(-3, -2, -15, 20), (-0.5, -2.5, -20, 0), (2, -2, -15, -20), (0, 1, 20, 0)]:
+        spike(m, hair, x, 34, z, (2, 2.5, 2), (rx, 0, rz))
+    # goggle-helmet headband
+    m.cube('head', (-4, 31, -4), (8, 2, 8), Mat('#7A8290', noise=3), inflate=0.45)
+    m.cube('head', (-3, 31, -4.6), (6, 1.5, 1), Mat('#A0B8C8', noise=2), inflate=0.1)
+    # very long blue scarf
+    scarf = Mat('#3A68B8', noise=4)
+    m.cube('body', (-4, 23, -2), (8, 2, 4), scarf, inflate=0.6)
+    m.cube('body', (1.5, 8, 2.6), (2, 15, 1), scarf, rotation=(10, 0, 0), pivot=(2.5, 23, 3))
+    m.cube('body', (-3.5, 10, 2.6), (2, 13, 1), scarf, rotation=(14, 0, 0), pivot=(-2.5, 23, 3))
+    return m
+
+
+def hanataro(costume='default'):
+    m = Model('hanataro')
+    robe = '#141418'
+    v = lambda img, x, y, w, h, mat: dots('#F0F0F0', [(3, 0), (4, 0), (2, 1), (5, 1), (3, 2), (4, 2), (3, 1), (4, 1)])(img, x, y, w, h, mat)
+    P = base_palette(face=face_painter('#3A4A6A', brow='#1A1A2A', mouth='#B06058'), body=robe, arm=robe, leg=robe, shoe='#E8E8E0',
+                     body_faces={'front': combo(v, stripe_h('#E0E0E0', 7, 8))})
+    skeleton(m, P, slim=True)
+    hair = Mat('#1E2234', noise=5)
+    hair_block(m, hair, top=2, back=5, sides=5, fringe=3)
+    m.cube('body', (-4, 5, -2), (8, 7, 4), Mat(robe, noise=3), inflate=0.45)  # hakama
+    # big medical pack on the back
+    m.cube('body', (-3, 14, 2.4), (6, 8, 3), Mat('#C8B898', noise=5, faces={'back': dots('#C03030', [(2, 3), (3, 3), (2, 2), (2, 4), (1, 3)])}))
+    m.cube('left_arm', (3.6, 18, -2), (3.6, 2, 4), Mat('#F0F0F0', noise=2), inflate=0.2)  # division armband
+    return m
+
+
+def aki(costume='default'):
+    m = Model('aki')
+    hair = suit(m, face_painter('#3A3A50', brow='#141418', mouth='#A06050'), '#141418')
+    hair_block(m, hair, top=2, back=3, sides=3, fringe=2)
+    m.cube('head', (-1.5, 33, -0.5), (3, 2.5, 3), hair)   # top-knot
+    m.cube('head', (-0.5, 33.5, -0.8), (1, 1, 3.6), Mat('#2A2A2A'))
+    # katana on the back
+    m.bone('katana', 'body', (0, 18, 3), rotation=(0, 0, 30))
+    m.cube('katana', (-0.5, 4, 2.6), (1, 20, 1), Mat('#2A2A30', noise=3))
+    m.cube('katana', (-1.5, 18, 2.4), (3, 1, 1.4), Mat('#8A7040', noise=2))
+    m.cube('katana', (-0.5, 19, 2.6), (1, 6, 1), Mat('#4A2020', noise=3))
+    return m
+
+
+def himeno(costume='default'):
+    m = Model('himeno')
+    patch = dots('#101010', [(5, 2), (6, 2), (5, 3), (6, 3), (5, 4), (6, 4)])
+    hair = suit(m, combo(face_painter('#3A4A6A', brow='#141418', mouth='#C05858'), patch), '#1A1A24', slim=True)
+    hair_block(m, hair, top=2, back=5, sides=5, fringe=2)
+    m.cube('head', (-4.3, 28, -4.3), (8.6, 0.6, 8.6), Mat('#101010', noise=1))  # eyepatch strap
+    m.cube('head', (-4.7, 23, -3), (1, 6, 3), hair)
+    return m
+
+
+def shikamaru(costume='default'):
+    m = Model('shikamaru')
+    P = base_palette(face=face_painter('#3A3A40', brow='#141418', mouth='#A06050'), body='#283048', arm='#283048', leg='#283048', shoe='#1A1E28')
+    skeleton(m, P)
+    leaf_vest(m)
+    hair = Mat('#141418', noise=5)
+    hair_block(m, hair, top=2, back=3, sides=2, fringe=0)
+    headband(m, y=27.5, plate=False, inflate=0.1)
+    m.cube('head', (-4.2, 28, -0.5), (0.6, 1, 1), Mat('#C8A040', noise=1))  # earrings
+    m.cube('head', (3.6, 28, -0.5), (0.6, 1, 1), Mat('#C8A040', noise=1))
+    # spiky "pineapple" ponytail
+    m.cube('head', (-1, 32, 2), (2, 2, 2), Mat('#C0C0C0', noise=1))
+    for (rx, rz) in [(-30, 0), (-20, 25), (-20, -25), (-45, 10), (-45, -10)]:
+        m.cube('head', (-1, 33, 2.5), (2, 4, 2), hair, rotation=(rx, 0, rz), pivot=(0, 33, 3))
+    return m
+
+
+def rock_lee(costume='default'):
+    m = Model('rock_lee')
+    green = '#2E8A3A'
+    face = combo(face_painter('#101010', brow='#080808', mouth='#A85A48'), dots('#080808', [(0, 2), (3, 2), (4, 2), (7, 2)]))
+    P = base_palette(face=face, body=green, arm=green, leg=green, shoe='#3A2A1A')
+    skeleton(m, P)
+    hair = Mat('#0C0C10', noise=3, outline=0.6)
+    m.cube('head', (-4, 28.5, -4), (8, 4, 8), hair, inflate=0.45)    # bowl cut
+    m.cube('head', (-4, 24, 3.6), (8, 5, 1), hair, inflate=0.3)
+    m.cube('head', (-4.7, 24.5, -4), (1, 4, 8), hair, inflate=0.1)
+    m.cube('head', (3.7, 24.5, -4), (1, 4, 8), hair, inflate=0.1)
+    warm = Mat('#E07020', noise=4)
+    m.cube('right_leg', (-3.9, 3, -2), (4, 4, 4), warm, inflate=0.3)
+    m.cube('left_leg', (-0.1, 3, -2), (4, 4, 4), warm, inflate=0.3)
+    m.cube('body', (-4, 12, -2), (8, 2, 4), Mat('#B02020', noise=3), inflate=0.35)  # headband worn as a belt
+    for arm, x in (('right_arm', -8), ('left_arm', 4)):
+        m.cube(arm, (x, 12, -2), (4, 4, 4), Mat('#E8E0D0', noise=3), inflate=0.2)  # hand wraps
+    return m
+
+
+def levi(costume='default'):
+    m = Model('levi')
+    jacket = '#7A5A3A'
+    P = base_palette(face=face_painter('#3A4048', brow='#101014', mouth='#A06050'), body='#ECEAE2', arm=jacket, leg='#ECEAE2', shoe='#2A1E16',
+                     body_faces={'front': combo(stripe_v(jacket, 0, 2), stripe_v(jacket, 6, 8), stripe_h('#3A2A20', 8, 9))})
+    skeleton(m, P)
+    hair = Mat('#121216', noise=4)
+    hair_block(m, hair, top=2, back=3, sides=3, fringe=3)
+    m.cube('head', (-4, 24, -4), (8, 3, 8), Mat('#4A4A50', noise=6), inflate=0.12)  # undercut
+    m.cube('body', (-1.5, 21, -2.8), (3, 2.5, 1), Mat('#FFFFFF', noise=1))         # cravat
+    straps = Mat('#3A2A20', noise=2)
+    m.cube('right_leg', (-3.9, 6, -2), (4, 1, 4), straps, inflate=0.2)
+    m.cube('left_leg', (-0.1, 6, -2), (4, 1, 4), straps, inflate=0.2)
+    gear = Mat('#9AA0A8', noise=5)
+    m.cube('body', (-7.5, 8, -2), (3, 5, 5), gear)  # blade boxes
+    m.cube('body', (4.5, 8, -2), (3, 5, 5), gear)
+    m.cube('body', (-4.5, 10, 2.3), (9, 14, 1), Mat('#3A6A3A', noise=4, faces={'back': dots('#E0E0E0', [(3, 4), (4, 4), (3, 5), (4, 5), (2, 5), (5, 5)])}))
+    return m
+
+
+def kishibe(costume='default'):
+    m = Model('kishibe')
+    scars = dots('#9A6050', [(1, 1), (2, 2), (6, 5), (5, 6), (1, 6)])
+    hair = suit(m, combo(face_painter('#2A2A2A', brow='#5A5A5A', mouth='#906050'), scars, dots('#6A6A6A', [(2, 7), (3, 7), (4, 7), (5, 7)])), '#6A6A70')
+    hair_block(m, hair, top=2, back=4, sides=2, fringe=0)
+    m.cube('head', (-4, 31.5, -4.4), (8, 1.5, 3), hair, rotation=(-15, 0, 0), pivot=(0, 32, -3))  # swept back
+    return m
+
+
+def gaara(costume='default'):
+    m = Model('gaara')
+    maroon = '#6A2830'
+    face = combo(face_painter('#58B888', brow=None or '#F1CBAE', mouth='#A06050'), dots('#202020', [(0, 3), (3, 3), (4, 3), (7, 3)]),
+                 dots('#C02028', [(1, 0), (2, 0), (1, 1)]))
+    P = base_palette(face=face, body=maroon, arm=maroon, leg=maroon, shoe='#2A1A18',
+                     body_faces={'front': stripe_h('#E8E0D0', 4, 5)})
+    skeleton(m, P)
+    hair = Mat('#B02020', noise=7)
+    hair_block(m, hair, top=2, back=4, sides=2, fringe=1)
+    for (x, z, rx, rz) in [(-3, -2.5, -20, 20), (-0.5, -3, -25, 0), (2, -2.5, -20, -20), (-2, 1, 20, 15), (1.5, 1, 20, -15)]:
+        spike(m, hair, x, 33, z, (2, 2, 2), (rx, 0, rz))
+    m.cube('body', (-4.5, 15, -2.5), (9, 1, 5), Mat('#E0D8C8', noise=2), rotation=(0, 0, -30), pivot=(0, 18, 0))  # gourd strap
+    gourd = Mat('#C8A878', noise=6, outline=0.65)
+    m.bone('gourd', 'body', (0, 16, 4))
+    m.cube('gourd', (-3, 8, 2.5), (6, 8, 5), gourd)
+    m.cube('gourd', (-2, 16, 3), (4, 5, 4), gourd)
+    m.cube('gourd', (-1, 21, 4), (2, 1.5, 2), Mat('#7A5A3A'))
+    return m
+
+
+def nobara(costume='default'):
+    m = Model('nobara')
+    navy = '#1A1E30'
+    P = base_palette(face=face_painter('#8A5A30', brow='#9A5A28', mouth='#C05050'), body=navy, arm=navy, leg=SKIN, shoe='#141414',
+                     body_faces={'front': combo(stripe_v('#C8A040', 3, 5, 0, 1), stripe_h('#7A3A20', 9, 10))})
+    skeleton(m, P, slim=True)
+    hair = Mat('#B8622E', noise=6)
+    hair_block(m, hair, top=2, back=5, sides=5, fringe=2)
+    m.cube('body', (-4, 7, -2), (8, 5, 4), Mat(navy, noise=3), inflate=0.5)  # skirt
+    m.cube('right_leg', (-3.9, 2, -2), (4, 5, 4), Mat('#141414', noise=2), inflate=0.15)  # boots
+    m.cube('left_leg', (-0.1, 2, -2), (4, 5, 4), Mat('#141414', noise=2), inflate=0.15)
+    # hammer hanging from the belt
+    m.cube('body', (4, 8, -1), (1, 5, 1), Mat('#6A4A2A'))
+    m.cube('body', (3, 7, -1.5), (3, 1.5, 2), Mat('#8A8E94', noise=3))
+    return m
+
+
+def noelle(costume='default'):
+    m = Model('noelle')
+    P = base_palette(face=face_painter('#9A5AC8', brow='#C8C8D0', mouth='#D06878'), body='#F0ECF4', arm='#F0ECF4', leg='#E8B0C8', shoe='#2A2030',
+                     body_faces={'front': stripe_h('#E890B0', 8, 10)})
+    skeleton(m, P, slim=True)
+    hair = Mat('#E4E6EE', noise=5)
+    hair_block(m, hair, top=2, back=5, sides=4, fringe=2)
+    for x, rz in ((-5.5, 12), (4.5, -12)):  # long twin-tails
+        m.cube('head', (x, 15, 1), (1.5, 15, 2), hair, rotation=(8, 0, rz), pivot=(x + 0.75, 30, 2))
+    m.cube('body', (-4, 6, -2), (8, 6, 4), Mat('#E890B0', noise=3), inflate=0.5)  # skirt
+    robe = Mat('#101014', noise=3, faces={'back': dots('#C8A040', [(3, 2), (4, 2), (3, 3), (4, 3)])})
+    m.cube('body', (-4.5, 13, 2.3), (9, 11, 1), robe)
+    m.cube('body', (-4, 22.5, -2), (8, 1.5, 4), robe, inflate=0.5)
+    return m
+
+
+def tanjiro(costume='default'):
+    m = Model('tanjiro')
+    face = combo(face_painter('#A03028', brow='#5A1E18', mouth='#A85A48'), dots('#B04838', [(1, 0), (2, 0), (2, 1)]))
+    P = base_palette(face=face, body='#1A1A22', arm='#1A1A22', leg='#1A1A22', shoe='#E8E4DA',
+                     body_faces={'front': stripe_h('#E8E4DA', 9, 10)})
+    skeleton(m, P)
+    hair = Mat('#5A1E18', noise=6)
+    hair_block(m, hair, top=2, back=5, sides=3, fringe=2)
+    for (x, z, rx, rz) in [(-3, -3, -20, 20), (-0.5, -3.5, -25, 0), (2, -3, -20, -20)]:
+        spike(m, hair, x, 33, z, (2, 2, 2), (rx, 0, rz))
+    for x in (-4.6, 3.8):  # hanafuda earrings
+        m.cube('head', (x, 24.5, -0.5), (0.8, 2, 1), Mat('#F0E8D8', noise=1, faces={'side1': dots('#C02020', [(0, 0)]), 'side2': dots('#C02020', [(0, 0)])}))
+    haori = checker('#2E7A4A', '#121212', 2)
+    hm = Mat('#2E7A4A', noise=0, faces={'front': haori, 'back': haori, 'side1': haori, 'side2': haori})
+    m.cube('body', (-4, 9, -2), (8, 15, 4), hm, inflate=0.3)
+    m.cube('right_arm', (-8, 16, -2), (4, 8, 4), hm, inflate=0.3)
+    m.cube('left_arm', (4, 16, -2), (4, 8, 4), hm, inflate=0.3)
+    # wooden box on the back
+    box = Mat('#B08050', noise=6, outline=0.6, faces={'back': stripe_h('#5A3A20', 3, 4)})
+    m.cube('body', (-3.5, 11, 2.6), (7, 12, 4), box)
+    # katana at the hip
+    m.cube('body', (4, 8, -4), (1, 1, 10), Mat('#1A1A1A', noise=2), rotation=(-20, 0, 0), pivot=(4.5, 10, 0))
+    return m
+
+
 # id -> (builder, costumes)
 CHARACTERS = {
     'denji': (denji, ['hunter_suit']),
@@ -399,5 +668,9 @@ CHARACTERS = {
     'asta': (asta, ['black_bulls']),
     'astral_spirit': (astral_spirit, []),
     'fallback': (fallback, []),
+    # 1.1.0 (appended so earlier textures keep their seeds)
+    'kobeni': (kobeni, []), 'iruka': (iruka, []), 'konohamaru': (konohamaru, []), 'hanataro': (hanataro, []),
+    'aki': (aki, []), 'himeno': (himeno, []), 'shikamaru': (shikamaru, []), 'rock_lee': (rock_lee, []), 'levi': (levi, []),
+    'kishibe': (kishibe, []), 'gaara': (gaara, []), 'nobara': (nobara, []), 'noelle': (noelle, []), 'tanjiro': (tanjiro, []),
 }
 FORMS = {'denji_hybrid': denji_hybrid, 'itachi_susanoo': itachi_susanoo, 'guts_berserker': guts_berserker, 'asta_black': asta_black}

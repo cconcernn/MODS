@@ -16,18 +16,18 @@
   "color": "#D02030",
   "role": "combat",
   "base_stats": {
-    "health": 34,
-    "attack": 6,
-    "defense": 2.5,
+    "health": 76.5,
+    "attack": 10.5,
+    "defense": 3.2,
     "speed": 0.33,
-    "magic": 9
+    "magic": 9.8
   },
   "growth": {
-    "health": 1.9,
-    "attack": 0.26,
-    "defense": 0.1,
+    "health": 3.442,
+    "attack": 0.472,
+    "defense": 0.128,
     "speed": 0,
-    "magic": 0.4
+    "magic": 0.441
   },
   "abilities": [
     "itachi_fireball",

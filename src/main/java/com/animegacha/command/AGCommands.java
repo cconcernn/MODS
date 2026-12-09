@@ -144,6 +144,40 @@ public final class AGCommands {
                     CharacterLeveling.setLevel(p, cp, IntegerArgumentType.getInteger(c, "level"));
                     return ok(c, () -> Component.literal("Character level set to " + cp.level));
                 })))));
+        root.then(admin("character_stage").then(player().then(Commands.argument("character", ResourceLocationArgument.id()).suggests(CHARACTERS)
+                .then(Commands.argument("stage", IntegerArgumentType.integer(0, 4)).executes(c -> {
+                    ServerPlayer p = target(c);
+                    CharacterProgress cp = AGCapabilities.get(p).character(id(c, "character"));
+                    if (cp == null) return fail(c, "Player does not own that character");
+                    cp.stage = IntegerArgumentType.getInteger(c, "stage");
+                    cp.trialKills = 0;
+                    if (cp.level > com.animegacha.character.progression.Progression.levelCap(cp.stage))
+                        cp.level = com.animegacha.character.progression.Progression.levelCap(cp.stage);
+                    AGCapabilities.get(p).markDirty();
+                    CharacterLeveling.refreshEntity(p, cp);
+                    return ok(c, () -> Component.literal("Stage set to " + cp.stage + " (level cap " + com.animegacha.character.progression.Progression.levelCap(cp.stage) + ")"));
+                })))));
+        root.then(admin("transform").then(player().then(Commands.argument("character", ResourceLocationArgument.id()).suggests(CHARACTERS)
+                .then(Commands.argument("form", StringArgumentType.word()).executes(c -> {
+                    ServerPlayer p = target(c);
+                    CompanionEntity e = PartyManager.findActive(p, id(c, "character"));
+                    if (e == null) return fail(c, "That character is not summoned");
+                    String form = StringArgumentType.getString(c, "form");
+                    if (form.equals("base")) {
+                        com.animegacha.character.transformation.TransformationManager.revert(e);
+                        return ok(c, () -> Component.literal("Reverted to base form"));
+                    }
+                    if (e.definition() == null || e.definition().form(form) == null || e.definition().form(form).isBase())
+                        return fail(c, "Unknown form: " + form);
+                    // admin/test: bypasses level, rank and cooldown requirements, but still uses the normal transform path
+                    if (!e.getForm().equals("base")) com.animegacha.character.transformation.TransformationManager.revert(e);
+                    e.formCooldowns().remove(form);
+                    e.setFormData(form);
+                    e.setFormTicks(Math.max(40, e.definition().form(form).durationTicks()));
+                    e.recalcStats();
+                    e.triggerAnim(com.animegacha.character.animation.CompanionAnimations.ACTION, "transform");
+                    return ok(c, () -> Component.literal("Transformed into " + form));
+                })))));
         root.then(admin("character_bond").then(player().then(Commands.argument("character", ResourceLocationArgument.id()).suggests(CHARACTERS)
                 .then(Commands.argument("level", IntegerArgumentType.integer(0, BondManager.MAX_BOND)).executes(c -> {
                     ServerPlayer p = target(c);
@@ -254,7 +288,8 @@ public final class AGCommands {
                 "[op] give_currency <player> <amount>", "[op] set_level <player> <level>", "[op] add_exp <player> <amount>",
                 "[op] set_rank <player> <E..SSS>", "[op] give_stat_points <player> <amount>", "[op] reset_stats <player> confirm",
                 "[op] reset_skills <player> confirm", "[op] unlock_skill <player> <class/node>", "[op] character_level <player> <character> <level>",
-                "[op] character_bond <player> <character> <0-10>", "[op] reset_pity <player> confirm",
+                "[op] character_bond <player> <character> <0-10>", "[op] character_stage <player> <character> <0-4>",
+                "[op] transform <player> <character> <form|base>", "[op] reset_pity <player> confirm",
                 "[op] revive <player>", "[op] repair_attributes <player> [strip]", "[op] debug"};
         c.getSource().sendSuccess(() -> Component.literal("Anime Gacha: Ascension commands").withStyle(ChatFormatting.LIGHT_PURPLE, ChatFormatting.BOLD), false);
         for (String l : lines) c.getSource().sendSuccess(() -> Component.literal("  " + l).withStyle(ChatFormatting.GRAY), false);

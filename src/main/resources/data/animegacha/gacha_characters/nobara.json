@@ -1,0 +1,79 @@
+{
+  "name": "Nobara Kugisaki",
+  "anime": "jujutsu_kaisen",
+  "rarity": 4,
+  "gender": "female",
+  "combat_class": "marksman",
+  "element": "cursed_energy",
+  "tags": [
+    "jujutsu_sorcerer",
+    "student"
+  ],
+  "personality": "bold",
+  "color": "#C06040",
+  "role": "combat",
+  "base_stats": {
+    "speed": 0.31,
+    "knockback_resistance": 0.0,
+    "health": 38.2,
+    "attack": 6.65,
+    "defense": 1.6,
+    "magic": 4.48
+  },
+  "growth": {
+    "health": 1.719,
+    "attack": 0.299,
+    "defense": 0.064,
+    "magic": 0.202,
+    "speed": 0
+  },
+  "abilities": [
+    "nobara_nail_shot",
+    "nobara_hairpin_burst",
+    "nobara_resonance"
+  ],
+  "passives": [],
+  "forms": [
+    {
+      "id": "base"
+    }
+  ],
+  "costumes": [
+    {
+      "id": "default"
+    }
+  ],
+  "inheritance": [],
+  "gifts": {
+    "liked": [
+      "minecraft:bread",
+      "minecraft:apple"
+    ],
+    "loved": [
+      "minecraft:cake"
+    ]
+  },
+  "scale": 1.0,
+  "obtain": {
+    "gacha": true
+  },
+  "dialogue": {
+    "greeting": 2,
+    "battle_start": 1,
+    "victory": 1,
+    "hurt": 1,
+    "idle": 2,
+    "night": 1,
+    "owner_low_health": 1,
+    "new_dimension": 1,
+    "gift": 1,
+    "gift_loved": 1,
+    "recall": 1,
+    "bond_up": 1,
+    "talk_low": 1,
+    "talk_mid": 1,
+    "talk_high": 1,
+    "defeat": 1
+  },
+  "stories": 2
+}

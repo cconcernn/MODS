@@ -1,0 +1,11 @@
+{
+  "type": "animegacha:blink",
+  "category": "magic",
+  "mana": 10,
+  "cooldown": 140,
+  "range": 8,
+  "damage": 0,
+  "particle": "minecraft:smoke",
+  "color": "#707070",
+  "icon": "Sm"
+}

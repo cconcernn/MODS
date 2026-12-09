@@ -138,7 +138,12 @@ public final class AbilityExecutor {
     public static double companionScale(CompanionEntity c) {
         FormDefinition f = c.currentForm();
         double formMult = f == null ? 1 : f.mult("attack");
-        return (1 + (c.getCompanionLevel() - 1) * 0.03) * (1 + 0.08 * c.getAwakening()) * formMult * AGConfig.COMPANION_DAMAGE_MULTIPLIER.get();
+        CharacterDefinition def = c.definition();
+        // ability damage values in data are tuned for 5 stars; other rarities follow the damage hierarchy (3/5/7/10/14)
+        double rarity = def == null ? 1 : com.animegacha.character.progression.Progression.rarityDamageFactor(def.rarity)
+                * AGConfig.rarityStatScale(def.rarity) * com.animegacha.character.progression.Progression.sealDamage(def, c.ownerRank());
+        return (1 + (c.getCompanionLevel() - 1) * 0.03) * (1 + 0.08 * c.getAwakening()) * formMult * rarity
+                * com.animegacha.character.progression.Progression.finalBoost(c.getCompanionLevel()) * AGConfig.COMPANION_DAMAGE_MULTIPLIER.get();
     }
 
     private static AbilityContext companionCtx(CompanionEntity c, AbilityDefinition def, LivingEntity target) {
@@ -173,6 +178,7 @@ public final class AbilityExecutor {
         for (ResourceLocation id : def.passives) {
             AbilityDefinition a = AGData.ABILITIES.get(id);
             if (a == null) continue;
+            if (!com.animegacha.character.progression.Progression.abilityUnlocked(def, id, c.getCompanionLevel(), c.ownerRank(), c.isSealed())) continue;
             double life = a.bonuses.getOrDefault("lifesteal", 0.0);
             if (life > 0) c.heal((float) (c.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE) * life));
             double burn = a.bonuses.getOrDefault("ignite_seconds", 0.0);
@@ -187,6 +193,7 @@ public final class AbilityExecutor {
         for (ResourceLocation id : def.passives) {
             AbilityDefinition a = AGData.ABILITIES.get(id);
             if (a == null) continue;
+            if (!com.animegacha.character.progression.Progression.abilityUnlocked(def, id, c.getCompanionLevel(), c.ownerRank(), c.isSealed())) continue;
             double regen = a.bonuses.getOrDefault("regen", 0.0);
             if (regen > 0 && c.getHealth() < c.getMaxHealth()) c.heal((float) regen);
         }

@@ -1,0 +1,82 @@
+{
+  "name": "Kishibe",
+  "anime": "chainsaw_man",
+  "rarity": 4,
+  "gender": "male",
+  "combat_class": "assassin",
+  "element": "none",
+  "tags": [
+    "devil_hunter",
+    "public_safety",
+    "veteran",
+    "teacher"
+  ],
+  "personality": "gruff",
+  "color": "#505050",
+  "role": "combat",
+  "base_stats": {
+    "speed": 0.33,
+    "knockback_resistance": 0.2,
+    "health": 38.2,
+    "attack": 8.05,
+    "defense": 1.6,
+    "magic": 0.63
+  },
+  "growth": {
+    "health": 1.719,
+    "attack": 0.362,
+    "defense": 0.064,
+    "magic": 0.028,
+    "speed": 0
+  },
+  "abilities": [
+    "kishibe_knife_flurry",
+    "kishibe_veteran_counter"
+  ],
+  "passives": [
+    "kishibe_hardened"
+  ],
+  "forms": [
+    {
+      "id": "base"
+    }
+  ],
+  "costumes": [
+    {
+      "id": "default"
+    }
+  ],
+  "inheritance": [],
+  "gifts": {
+    "liked": [
+      "minecraft:bread",
+      "minecraft:apple"
+    ],
+    "loved": [
+      "minecraft:cake"
+    ]
+  },
+  "scale": 1.0,
+  "obtain": {
+    "gacha": true
+  },
+  "dialogue": {
+    "greeting": 2,
+    "battle_start": 1,
+    "victory": 1,
+    "hurt": 1,
+    "idle": 2,
+    "night": 1,
+    "owner_low_health": 1,
+    "new_dimension": 1,
+    "gift": 1,
+    "gift_loved": 1,
+    "recall": 1,
+    "bond_up": 1,
+    "talk_low": 1,
+    "talk_mid": 1,
+    "talk_high": 1,
+    "defeat": 1
+  },
+  "stories": 2
+}
