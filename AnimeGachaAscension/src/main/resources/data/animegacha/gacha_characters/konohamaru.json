@@ -1,0 +1,78 @@
+{
+  "name": "Konohamaru Sarutobi",
+  "anime": "naruto",
+  "rarity": 2,
+  "gender": "male",
+  "combat_class": "warrior",
+  "element": "wind",
+  "tags": [
+    "ninja",
+    "leaf_village",
+    "genin"
+  ],
+  "personality": "energetic",
+  "color": "#F08A24",
+  "role": "combat",
+  "base_stats": {
+    "speed": 0.32,
+    "knockback_resistance": 0.0,
+    "health": 21.0,
+    "attack": 3.0,
+    "defense": 1.0,
+    "magic": 0.9
+  },
+  "growth": {
+    "health": 0.945,
+    "attack": 0.135,
+    "defense": 0.04,
+    "magic": 0.041,
+    "speed": 0
+  },
+  "abilities": [
+    "konohamaru_clone"
+  ],
+  "passives": [],
+  "forms": [
+    {
+      "id": "base"
+    }
+  ],
+  "costumes": [
+    {
+      "id": "default"
+    }
+  ],
+  "inheritance": [],
+  "gifts": {
+    "liked": [
+      "minecraft:bread",
+      "minecraft:apple"
+    ],
+    "loved": [
+      "minecraft:cake"
+    ]
+  },
+  "scale": 0.85,
+  "obtain": {
+    "gacha": true
+  },
+  "dialogue": {
+    "greeting": 2,
+    "battle_start": 1,
+    "victory": 1,
+    "hurt": 1,
+    "idle": 2,
+    "night": 1,
+    "owner_low_health": 1,
+    "new_dimension": 1,
+    "gift": 1,
+    "gift_loved": 1,
+    "recall": 1,
+    "bond_up": 1,
+    "talk_low": 1,
+    "talk_mid": 1,
+    "talk_high": 1,
+    "defeat": 1
+  },
+  "stories": 2
+}

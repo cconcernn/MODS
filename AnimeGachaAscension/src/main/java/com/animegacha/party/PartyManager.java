@@ -66,6 +66,11 @@ public final class PartyManager {
             player.displayClientMessage(Lang.tr("msg.not_owned"), true);
             return false;
         }
+        if (!com.animegacha.character.progression.Progression.canSummon(d.rank, def)) {
+            player.displayClientMessage(Lang.tr("msg.rank_locked", def.name(),
+                    com.animegacha.character.progression.Progression.requiredRank(def).name()), true);
+            return false;
+        }
         if (p.isRecovering(now(player))) {
             long secs = (p.recoveryUntil - now(player)) / 20;
             player.displayClientMessage(Lang.tr("msg.recovering", def.name(), secs), true);
@@ -92,6 +97,13 @@ public final class PartyManager {
             player.displayClientMessage(Lang.tr("msg.too_many_active", AGConfig.MAX_ACTIVE_COMPANIONS.get()), true);
             return false;
         }
+        if (!com.animegacha.character.progression.Progression.fitsTeam(d, def)) {
+            player.displayClientMessage(Lang.tr("msg.team_full",
+                    com.animegacha.character.progression.Progression.usedCapacity(d),
+                    com.animegacha.character.progression.Progression.capacity(d.rank),
+                    com.animegacha.character.progression.Progression.teamCost(def)), true);
+            return false;
+        }
         CompanionEntity e = spawn(player, p, def);
         if (e == null) return false;
         d.resummonOnLogin.remove(id);
@@ -111,6 +123,7 @@ public final class PartyManager {
         SafeTeleport.nearOwner(e, player);
         UUID token = CompanionWorldData.get(player.server).newToken(player.getUUID(), def.id);
         e.setToken(token);
+        e.applyOwner(AGCapabilities.get(player).rank, p.stage);
         e.applyProgress(p.level, p.awakening, p.bond, p.equipment);
         e.setHealth(e.getMaxHealth());
         e.finalizeSpawn(level, level.getCurrentDifficultyAt(e.blockPosition()), MobSpawnType.MOB_SUMMONED, null, null);
@@ -151,9 +164,11 @@ public final class PartyManager {
 
     public static void summonParty(ServerPlayer player) {
         PlayerData d = AGCapabilities.get(player);
+        // members that are already active are passed to summon() too: it brings them to the owner, or
+        // re-creates them when their entity sits in an unloaded chunk (e.g. left waiting far away)
         for (ResourceLocation id : new ArrayList<>(d.party)) {
-            if (d.active.size() >= AGConfig.MAX_ACTIVE_COMPANIONS.get()) break;
-            if (!d.active.containsKey(id)) summon(player, id);
+            if (!d.active.containsKey(id) && d.active.size() >= AGConfig.MAX_ACTIVE_COMPANIONS.get()) continue;
+            summon(player, id);
         }
     }
 
@@ -328,6 +343,19 @@ public final class PartyManager {
         return true;
     }
 
+    /** Re-applies owner rank / stage to every active companion (after a rank-up or config change). */
+    public static void refreshAll(ServerPlayer player) {
+        PlayerData d = AGCapabilities.get(player);
+        for (ResourceLocation id : new ArrayList<>(d.active.keySet())) {
+            CharacterProgress p = d.character(id);
+            CompanionEntity e = findActive(player, id);
+            if (p != null && e != null) {
+                e.applyOwner(d.rank, p.stage);
+                e.recalcStats();
+            }
+        }
+    }
+
     // ------------------------------------------------------------------ temporary helpers (clones, summoned spirits)
 
     public static int countTemporaries(LivingEntity around, UUID owner) {
@@ -354,6 +382,7 @@ public final class PartyManager {
             double ang = caster.getRandom().nextDouble() * Math.PI * 2;
             BlockPos base = caster.blockPosition();
             c.moveTo(base.getX() + 0.5 + Math.cos(ang) * 1.5, base.getY(), base.getZ() + 0.5 + Math.sin(ang) * 1.5, caster.getYRot(), 0);
+            if (caster instanceof CompanionEntity ce) c.applyOwner(ce.ownerRank(), ce.stage());
             c.applyProgress(Math.max(1, level), awakening, 0, null);
             c.setHealth(c.getMaxHealth() * 0.5F);
             c.setMode(CompanionMode.AGGRESSIVE);

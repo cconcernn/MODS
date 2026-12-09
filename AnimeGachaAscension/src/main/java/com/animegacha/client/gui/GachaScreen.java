@@ -166,8 +166,8 @@ public class GachaScreen extends AGScreen {
             int i = 0;
             for (PlayerData.HistoryEntry h : d.history) {
                 if (i++ >= max) break;
-                CharacterDefinition c = AGData.CHARACTERS.get(h.character());
-                Component name = c == null ? Component.literal(h.character().getPath()) : c.name();
+                CharacterDefinition c = h.character() == null ? null : AGData.CHARACTERS.get(h.character());
+                Component name = h.character() == null ? Lang.tr("gui.tier_reward") : c == null ? Component.literal(h.character().getPath()) : c.name();
                 g.drawString(font, "★" + h.rarity(), rx + 4, y, Theme.rarity(h.rarity()), false);
                 GuiUtil.text(g, font, name.copy().append(h.isNew() ? " NEW" : ""), rx + 22, y, h.isNew() ? Theme.GOLD : Theme.TEXT);
                 y += 10;
@@ -176,9 +176,17 @@ public class GachaScreen extends AGScreen {
         }
         GuiUtil.text(g, font, Lang.tr("gui.rates"), rx + 4, y, Theme.TEXT);
         y += 11;
-        for (Map.Entry<Integer, Double> e : GachaService.rates(b).entrySet()) {
-            g.drawString(font, "★".repeat(e.getKey()), rx + 4, y, Theme.rarity(e.getKey()), false);
-            String pct = String.format("%.2f%%", e.getValue() * 100);
+        List<GachaService.RateLine> table = GachaService.rateTable(b);
+        for (GachaService.RateLine line : table) {
+            g.drawString(font, "★".repeat(line.rarity()), rx + 4, y, Theme.rarity(line.rarity()), false);
+            String pct = String.format(java.util.Locale.ROOT, "%.1f%%", line.chance() * 100);
+            Component src = switch (line.source()) {
+                case BANNER -> Lang.tr("gui.rate_src_banner", line.count());
+                case FILL -> Lang.tr("gui.rate_src_fill", line.count());
+                case ITEMS -> Lang.tr("gui.rate_src_items");
+            };
+            int sx = rx + 4 + font.width("★★★★★★") + 4;
+            GuiUtil.clipped(g, font, src, sx, y, rx + rw - font.width(pct) - 4 - sx, line.source() == GachaService.Source.BANNER ? Theme.MUTED : 0xFFB8A070);
             g.drawString(font, pct, rx + rw - font.width(pct), y, Theme.TEXT, false);
             y += 10;
         }
@@ -191,25 +199,43 @@ public class GachaScreen extends AGScreen {
         y += 3;
         GuiUtil.text(g, font, Lang.tr("gui.pool"), rx + 4, y, Theme.TEXT);
         y += 11;
-        List<CharacterDefinition> pool = new ArrayList<>(GachaService.pool(b));
+        // full list of possible rewards: own pool, characters filled from the standard pool, tier reward items
+        List<CharacterDefinition> own = GachaService.pool(b);
+        List<CharacterDefinition> pool = new ArrayList<>(own);
+        BannerDefinition fill = GachaService.fillBanner(b);
+        java.util.Set<Integer> fillRarities = new java.util.HashSet<>();
+        java.util.Set<Integer> itemRarities = new java.util.TreeSet<>();
+        for (GachaService.RateLine line : table) {
+            if (line.source() == GachaService.Source.FILL) fillRarities.add(line.rarity());
+            if (line.source() == GachaService.Source.ITEMS) itemRarities.add(line.rarity());
+        }
+        if (fill != null) for (CharacterDefinition c : GachaService.pool(fill)) if (fillRarities.contains(c.rarity) && !pool.contains(c)) pool.add(c);
         pool.sort(Comparator.comparingInt((CharacterDefinition c) -> -c.rarity).thenComparing(c -> c.id.toString()));
+        List<Object> rows = new ArrayList<>(pool);
+        rows.addAll(itemRarities);
         int rowsPerCol = Math.max(1, (top + boxH - 52 - y) / 10);
-        int cols = pool.size() > rowsPerCol ? 2 : 1;
+        int cols = rows.size() > rowsPerCol ? 2 : 1;
         int colW = (rw - 4) / cols;
         int visible = rowsPerCol * cols;
-        poolScroll = Math.max(0, Math.min(poolScroll, Math.max(0, pool.size() - visible)));
-        for (int i = poolScroll; i < Math.min(pool.size(), poolScroll + visible); i++) {
-            CharacterDefinition c = pool.get(i);
+        poolScroll = Math.max(0, Math.min(poolScroll, Math.max(0, rows.size() - visible)));
+        for (int i = poolScroll; i < Math.min(rows.size(), poolScroll + visible); i++) {
+            Object row = rows.get(i);
             int slot = i - poolScroll;
             int px = rx + 4 + (slot / rowsPerCol) * colW;
             int py = y + (slot % rowsPerCol) * 10;
+            if (row instanceof Integer r) {
+                g.drawString(font, "★" + r, px, py, Theme.rarity(r), false);
+                GuiUtil.clipped(g, font, Lang.tr("gui.tier_reward"), px + 16, py, colW - 20, 0xFFB8A070);
+                continue;
+            }
+            CharacterDefinition c = (CharacterDefinition) row;
             boolean owned = d.collection.containsKey(c.id);
+            boolean filled = !own.contains(c);
             g.drawString(font, "★" + c.rarity, px, py, Theme.rarity(c.rarity), false);
-            Component name = c.name();
-            String clipped = font.plainSubstrByWidth(name.getString(), colW - 20);
+            String clipped = font.plainSubstrByWidth((filled ? "◦" : "") + c.name().getString(), colW - 20);
             g.drawString(font, clipped, px + 16, py, owned ? Theme.TEXT : Theme.MUTED, false);
         }
-        int hidden = pool.size() - Math.min(pool.size(), poolScroll + visible);
+        int hidden = rows.size() - Math.min(rows.size(), poolScroll + visible);
         if (hidden > 0 || poolScroll > 0) {
             String more = (poolScroll > 0 ? "▲ " : "") + (hidden > 0 ? "+" + hidden + " ▼" : "");
             g.drawString(font, more, rx + rw - font.width(more), y - 11, Theme.MUTED, false);

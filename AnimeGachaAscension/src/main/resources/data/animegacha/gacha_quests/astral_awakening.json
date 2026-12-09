@@ -8,8 +8,12 @@
     }
   ],
   "rewards": {
-    "crystals": 1600,
+    "crystals": 160,
     "exp": 50,
+    "random_character": [
+      2,
+      3
+    ],
     "items": [
       {
         "item": "animegacha:mana_potion",

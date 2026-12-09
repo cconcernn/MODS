@@ -11,7 +11,13 @@
     }
   ],
   "rewards": {
-    "crystals": 800,
-    "seals": 2
+    "crystals": 300,
+    "seals": 2,
+    "items": [
+      {
+        "item": "animegacha:ascension_stone",
+        "count": 2
+      }
+    ]
   }
 }

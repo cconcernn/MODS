@@ -15,19 +15,19 @@
   "color": "#E8862E",
   "role": "combat",
   "base_stats": {
-    "health": 38,
-    "attack": 7,
-    "defense": 2,
+    "health": 65.0,
+    "attack": 11.0,
+    "defense": 2.4,
     "speed": 0.32,
-    "magic": 1,
+    "magic": 1.0,
     "knockback_resistance": 0.1
   },
   "growth": {
-    "health": 2.2,
-    "attack": 0.32,
-    "defense": 0.1,
+    "health": 2.925,
+    "attack": 0.495,
+    "defense": 0.096,
     "speed": 0,
-    "magic": 0.02
+    "magic": 0.045
   },
   "abilities": [
     "denji_chainsaw_flurry",

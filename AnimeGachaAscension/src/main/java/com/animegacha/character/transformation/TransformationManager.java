@@ -25,6 +25,7 @@ public final class TransformationManager {
         if (f == null || f.isBase() || !f.id().equals(formId)) return false;
         if (!e.getForm().equals("base")) return false;
         if (e.getAwakening() < f.requiredAwakening()) return false;
+        if (!com.animegacha.character.progression.Progression.formAllowed(e.definition(), f, e.getCompanionLevel(), e.ownerRank(), e.isSealed())) return false;
         return e.formCooldowns().getOrDefault(formId, 0L) <= e.level().getGameTime();
     }
 

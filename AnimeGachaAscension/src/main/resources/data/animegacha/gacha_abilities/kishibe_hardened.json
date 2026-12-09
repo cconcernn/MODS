@@ -1,0 +1,10 @@
+{
+  "type": "animegacha:passive",
+  "passive": true,
+  "icon": "Hd",
+  "color": "#505050",
+  "bonuses": {
+    "regen": 0.3,
+    "dodge": 0.05
+  }
+}

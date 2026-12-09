@@ -56,6 +56,12 @@ d.rectangle((3, 3, 12, 12), fill=(235, 220, 185, 255), outline=(150, 120, 80, 25
 d.rectangle((2, 2, 13, 4), fill=(200, 170, 120, 255)); d.rectangle((2, 11, 13, 13), fill=(200, 170, 120, 255))
 for y in (6, 8): d.line((5, y, 10, y), fill=(120, 80, 200, 255))
 items['skill_reset_scroll'] = img
+img = new(); d = ImageDraw.Draw(img)
+d.polygon([(8, 1), (13, 5), (12, 13), (4, 13), (3, 5)], fill=(70, 62, 96, 255), outline=(30, 24, 46, 255))
+d.polygon([(8, 1), (13, 5), (8, 7), (3, 5)], fill=(104, 94, 140, 255))
+for x, y in ((8, 8), (7, 9), (9, 9), (8, 10), (8, 11), (6, 11), (10, 11)): img.putpixel((x, y), (255, 214, 110, 255))
+img.putpixel((7, 4), (230, 225, 255, 255))
+items['ascension_stone'] = img
 for k, v in items.items():
     v.save(os.path.join(A, 'item', k + '.png'))
 

@@ -36,8 +36,34 @@ public class AnimeGacha {
         modBus.addListener(this::commonSetup);
         modBus.addListener(this::attributes);
         modBus.addListener(AGCapabilities::register);
+        modBus.addListener(this::configLoaded);
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(this::migrateConfig);
         ModLoadingContext.get().registerConfig(ModConfig.Type.SERVER, AGConfig.SPEC);
         ModLoadingContext.get().registerConfig(ModConfig.Type.CLIENT, AGClientConfig.SPEC);
+    }
+
+    private static volatile net.minecraftforge.fml.config.ModConfig serverConfig;
+
+    /** Only remembers where the server config lives: nothing is written while Forge is loading it (see migrateConfig). */
+    private void configLoaded(net.minecraftforge.fml.event.config.ModConfigEvent.Loading event) {
+        if (event.getConfig().getSpec() != AGConfig.SPEC) return;
+        serverConfig = event.getConfig();
+    }
+
+    private void migrateConfig(net.minecraftforge.event.server.ServerStartedEvent event) {
+        try {
+            net.minecraftforge.fml.config.ModConfig mc = serverConfig;
+            if (mc == null) return;
+            int n = AGConfig.migrateFile(mc.getFullPath());
+            if (n < 0) return;
+            // the file was replaced atomically; read it into the loaded config so memory and file agree (otherwise
+            // Forge would write the old in-memory values back when the server stops)
+            if (mc.getConfigData() instanceof com.electronwill.nightconfig.core.file.FileConfig fc) fc.load();
+            AGConfig.SPEC.afterReload();
+            LOGGER.info("Anime Gacha: server config updated for 1.1.0 ({} value(s) that were still old 1.0.0 defaults were changed; custom values kept).", n);
+        } catch (Exception e) {
+            LOGGER.error("Anime Gacha: could not update the server config for 1.1.0; it is left unchanged", e);
+        }
     }
 
     private void commonSetup(FMLCommonSetupEvent event) {

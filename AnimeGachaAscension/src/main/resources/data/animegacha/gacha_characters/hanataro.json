@@ -1,0 +1,78 @@
+{
+  "name": "Hanataro Yamada",
+  "anime": "bleach",
+  "rarity": 2,
+  "gender": "male",
+  "combat_class": "healer",
+  "element": "spirit",
+  "tags": [
+    "soul_reaper",
+    "fourth_division",
+    "healer"
+  ],
+  "personality": "shy",
+  "color": "#8AD0A0",
+  "role": "combat",
+  "base_stats": {
+    "speed": 0.3,
+    "knockback_resistance": 0.0,
+    "health": 18.0,
+    "attack": 1.65,
+    "defense": 0.9,
+    "magic": 1.8
+  },
+  "growth": {
+    "health": 0.81,
+    "attack": 0.074,
+    "defense": 0.036,
+    "magic": 0.081,
+    "speed": 0
+  },
+  "abilities": [
+    "hanataro_healing_kido"
+  ],
+  "passives": [],
+  "forms": [
+    {
+      "id": "base"
+    }
+  ],
+  "costumes": [
+    {
+      "id": "default"
+    }
+  ],
+  "inheritance": [],
+  "gifts": {
+    "liked": [
+      "minecraft:bread",
+      "minecraft:apple"
+    ],
+    "loved": [
+      "minecraft:cake"
+    ]
+  },
+  "scale": 1.0,
+  "obtain": {
+    "gacha": true
+  },
+  "dialogue": {
+    "greeting": 2,
+    "battle_start": 1,
+    "victory": 1,
+    "hurt": 1,
+    "idle": 2,
+    "night": 1,
+    "owner_low_health": 1,
+    "new_dimension": 1,
+    "gift": 1,
+    "gift_loved": 1,
+    "recall": 1,
+    "bond_up": 1,
+    "talk_low": 1,
+    "talk_mid": 1,
+    "talk_high": 1,
+    "defeat": 1
+  },
+  "stories": 2
+}

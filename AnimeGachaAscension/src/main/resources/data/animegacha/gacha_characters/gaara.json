@@ -1,0 +1,81 @@
+{
+  "name": "Gaara",
+  "anime": "naruto",
+  "rarity": 4,
+  "gender": "male",
+  "combat_class": "guardian",
+  "element": "sand",
+  "tags": [
+    "ninja",
+    "sand_village",
+    "jinchuriki",
+    "kazekage"
+  ],
+  "personality": "quiet",
+  "color": "#D8B070",
+  "role": "combat",
+  "base_stats": {
+    "speed": 0.28,
+    "knockback_resistance": 0.5,
+    "health": 58.5,
+    "attack": 5.25,
+    "defense": 3.2,
+    "magic": 3.5
+  },
+  "growth": {
+    "health": 2.632,
+    "attack": 0.236,
+    "defense": 0.128,
+    "magic": 0.158,
+    "speed": 0
+  },
+  "abilities": [
+    "gaara_sand_shuriken",
+    "gaara_sand_coffin",
+    "gaara_sand_shield"
+  ],
+  "passives": [],
+  "forms": [
+    {
+      "id": "base"
+    }
+  ],
+  "costumes": [
+    {
+      "id": "default"
+    }
+  ],
+  "inheritance": [],
+  "gifts": {
+    "liked": [
+      "minecraft:bread",
+      "minecraft:apple"
+    ],
+    "loved": [
+      "minecraft:cake"
+    ]
+  },
+  "scale": 1.0,
+  "obtain": {
+    "gacha": true
+  },
+  "dialogue": {
+    "greeting": 2,
+    "battle_start": 1,
+    "victory": 1,
+    "hurt": 1,
+    "idle": 2,
+    "night": 1,
+    "owner_low_health": 1,
+    "new_dimension": 1,
+    "gift": 1,
+    "gift_loved": 1,
+    "recall": 1,
+    "bond_up": 1,
+    "talk_low": 1,
+    "talk_mid": 1,
+    "talk_high": 1,
+    "defeat": 1
+  },
+  "stories": 2
+}

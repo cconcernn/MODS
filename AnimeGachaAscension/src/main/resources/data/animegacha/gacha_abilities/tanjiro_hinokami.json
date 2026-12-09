@@ -1,0 +1,19 @@
+{
+  "type": "animegacha:area_burst",
+  "category": "physical",
+  "stamina": 36,
+  "cooldown": 1600,
+  "damage": 10,
+  "range": 6,
+  "radius": 3.5,
+  "count": 2,
+  "particle": "minecraft:flame",
+  "color": "#F06020",
+  "icon": "Hk",
+  "ultimate": true,
+  "animation": "ultimate",
+  "params": {
+    "interval": 8,
+    "launch": 0.3
+  }
+}

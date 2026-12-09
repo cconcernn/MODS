@@ -1,0 +1,9 @@
+{
+  "type": "animegacha:passive",
+  "passive": true,
+  "icon": "Rp",
+  "color": "#40A8E0",
+  "bonuses": {
+    "magic_damage": 0.08
+  }
+}

@@ -59,6 +59,7 @@ public class CompanionAbilityGoal extends Goal {
         for (ResourceLocation id : ids) {
             AbilityDefinition a = AGData.ABILITIES.get(id);
             if (a == null || a.passive) continue;
+            if (!com.animegacha.character.progression.Progression.abilityUnlocked(def, id, mob.getCompanionLevel(), mob.ownerRank(), mob.isSealed())) continue;
             if (mob.abilityCooldowns.getOrDefault(id, 0L) > now) continue;
             if (!AbilityExecutor.companionCanUse(mob, a, target)) continue;
             options.add(a);

@@ -66,6 +66,9 @@ public class CompanionEntity extends PathfinderMob implements GeoEntity, Ownable
     private UUID token;
     private int awakening;
     private int bond;
+    // owner's rank and the character's stage (server side; drive rank seal / ability unlocks)
+    private com.animegacha.player.rank.Rank ownerRank = com.animegacha.player.rank.Rank.SSS;
+    private int stage;
     private int lifetime = -1;
     private int formTicks;
     private final Map<String, Long> formCooldowns = new HashMap<>();
@@ -75,6 +78,9 @@ public class CompanionEntity extends PathfinderMob implements GeoEntity, Ownable
     private boolean validated;
     private long lastLineTick = -1000;
     private int ownerCheckTimer;
+    // client-only smoothed head look (degrees, relative to body); see CompanionModel#setCustomAnimations
+    public float lookYaw, lookPitch;
+    public double lookTime = -1;
 
     public CompanionEntity(EntityType<? extends CompanionEntity> type, Level level) {
         super(type, level);
@@ -270,13 +276,36 @@ public class CompanionEntity extends PathfinderMob implements GeoEntity, Ownable
         recalcStats();
     }
 
+    /** Owner rank (for the optional rank seal) and stage; call before {@link #applyProgress}. */
+    public void applyOwner(com.animegacha.player.rank.Rank rank, int stage) {
+        this.ownerRank = rank == null ? com.animegacha.player.rank.Rank.E : rank;
+        this.stage = stage;
+    }
+
+    public com.animegacha.player.rank.Rank ownerRank() {
+        return ownerRank;
+    }
+
+    public int stage() {
+        return stage;
+    }
+
+    /** True when the owner's rank is below the character's requirement and the config uses SEAL mode. */
+    public boolean isSealed() {
+        CharacterDefinition def = definition();
+        return def != null && com.animegacha.character.progression.Progression.sealed(ownerRank, def);
+    }
+
     public void recalcStats() {
         CharacterDefinition def = definition();
         if (def == null) return;
         CharacterStats s = CharacterStats.at(def.baseStats, def.growth, getCompanionLevel(), awakening);
         FormDefinition f = currentForm();
-        double hpMult = (f == null ? 1 : f.mult("health")) * AGConfig.COMPANION_HEALTH_MULTIPLIER.get();
-        double atkMult = (f == null ? 1 : f.mult("attack")) * AGConfig.COMPANION_DAMAGE_MULTIPLIER.get();
+        double scale = AGConfig.rarityStatScale(def.rarity) * com.animegacha.character.progression.Progression.finalBoost(getCompanionLevel());
+        double hpMult = (f == null ? 1 : f.mult("health")) * AGConfig.COMPANION_HEALTH_MULTIPLIER.get() * scale
+                * com.animegacha.character.progression.Progression.sealHealth(def, ownerRank);
+        double atkMult = (f == null ? 1 : f.mult("attack")) * AGConfig.COMPANION_DAMAGE_MULTIPLIER.get() * scale
+                * com.animegacha.character.progression.Progression.sealDamage(def, ownerRank);
         double defMult = f == null ? 1 : f.mult("defense");
         double spdMult = f == null ? 1 : f.mult("speed");
         float oldMax = this.getMaxHealth();
@@ -299,7 +328,20 @@ public class CompanionEntity extends PathfinderMob implements GeoEntity, Ownable
         if (def == null) return 1;
         CharacterStats s = CharacterStats.at(def.baseStats, def.growth, getCompanionLevel(), awakening);
         FormDefinition f = currentForm();
-        return s.magic() * (f == null ? 1 : f.mult("magic"));
+        return s.magic() * (f == null ? 1 : f.mult("magic")) * AGConfig.rarityStatScale(def.rarity)
+                * com.animegacha.character.progression.Progression.finalBoost(getCompanionLevel())
+                * com.animegacha.character.progression.Progression.sealDamage(def, ownerRank);
+    }
+
+    /** Server-side head limits (LookControl / BodyRotationControl); the renderer clamps again on the client. */
+    @Override
+    public int getMaxHeadYRot() {
+        return 70;
+    }
+
+    @Override
+    public int getMaxHeadXRot() {
+        return 40;
     }
 
     // ------------------------------------------------------------------ tick
@@ -498,6 +540,8 @@ public class CompanionEntity extends PathfinderMob implements GeoEntity, Ownable
         tag.putInt("Awakening", awakening);
         tag.putInt("Bond", bond);
         tag.putInt("FormTicks", formTicks);
+        tag.putString("OwnerRank", ownerRank.name());
+        tag.putInt("Stage", stage);
         if (home != null) tag.putLong("Home", home.asLong());
     }
 
@@ -514,6 +558,8 @@ public class CompanionEntity extends PathfinderMob implements GeoEntity, Ownable
         awakening = tag.getInt("Awakening");
         bond = tag.getInt("Bond");
         formTicks = tag.getInt("FormTicks");
+        if (tag.contains("OwnerRank")) ownerRank = com.animegacha.player.rank.Rank.byName(tag.getString("OwnerRank"));
+        stage = tag.contains("Stage") ? tag.getInt("Stage") : com.animegacha.character.progression.Progression.stageForLevel(getCompanionLevel());
         if (tag.contains("Home")) {
             home = BlockPos.of(tag.getLong("Home"));
             CompanionMode m = getMode();

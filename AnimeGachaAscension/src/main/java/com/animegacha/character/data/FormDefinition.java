@@ -10,7 +10,7 @@ import java.util.Map;
 /** A transformation / form of a character (e.g. Chainsaw Man hybrid form). */
 public record FormDefinition(String id, ResourceLocation model, ResourceLocation texture, int durationTicks, int cooldownTicks,
                              Map<String, Double> statMultipliers, List<ResourceLocation> abilities, int requiredAwakening,
-                             String particle, int auraColor, String animationSuffix) {
+                             String particle, int auraColor, String animationSuffix, boolean finalForm) {
 
     public static FormDefinition parse(JsonObject o, String ns) {
         return new FormDefinition(
@@ -24,7 +24,8 @@ public record FormDefinition(String id, ResourceLocation model, ResourceLocation
                 JsonUtil.integer(o, "required_awakening", 0),
                 JsonUtil.str(o, "particle", ""),
                 JsonUtil.color(o, "aura_color", 0xFFFFFF),
-                JsonUtil.str(o, "animation_suffix", ""));
+                JsonUtil.str(o, "animation_suffix", ""),
+                JsonUtil.bool(o, "final", false));
     }
 
     public double mult(String stat) {

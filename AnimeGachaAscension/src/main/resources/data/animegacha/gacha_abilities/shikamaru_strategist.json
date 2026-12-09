@@ -1,0 +1,10 @@
+{
+  "type": "animegacha:passive",
+  "passive": true,
+  "icon": "St",
+  "color": "#505868",
+  "bonuses": {
+    "cooldown_reduction": 0.08,
+    "dodge": 0.03
+  }
+}

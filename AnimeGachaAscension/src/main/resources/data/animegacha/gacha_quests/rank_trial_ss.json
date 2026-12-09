@@ -18,8 +18,14 @@
   ],
   "rewards": {
     "rank": "SS",
-    "crystals": 3200,
+    "crystals": 350,
     "stat_points": 3,
-    "skill_points": 1
+    "skill_points": 1,
+    "items": [
+      {
+        "item": "animegacha:ascension_stone",
+        "count": 2
+      }
+    ]
   }
 }

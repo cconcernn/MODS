@@ -194,12 +194,62 @@ OTHER = {
     'anime.animegacha.berserk': ('Berserk', 'Берсерк'), 'anime.animegacha.black_clover': ('Black Clover', 'Чёрный клевер'),
     'anime.animegacha.original': ('Original', 'Оригинальный'), 'anime.animegacha.unknown': ('Unknown', 'Неизвестно'),
 }
+# 1.1.0: rates transparency, tier rewards, rank requirements, stages, team cost
+UI_110 = {
+    'gui.tier_reward': ('Reward pack', 'Набор наград'),
+    'gui.tier_reward_desc': ('No character of this rarity is available yet, so you receive useful items instead.',
+                             'Персонажей этой редкости пока нет, поэтому вы получаете полезные предметы.'),
+    'gui.from_standard_pool': ('From the standard pool', 'Из стандартного пула'),
+    'gui.rate_src_banner': ('banner: %s', 'баннер: %s'),
+    'gui.rate_src_fill': ('standard pool: %s', 'стандартный пул: %s'),
+    'gui.rate_src_items': ('items', 'предметы'),
+    'gui.rates_note': ('Rates are fixed; missing rarities are never moved to higher ones.',
+                       'Шансы фиксированы; недостающие редкости никогда не переносятся на более высокие.'),
+    'gui.pity_line': ('Guarantees: 4★+ in %s · 5★+ in %s · 6★ in %s', 'Гарантии: 4★+ через %s · 5★+ через %s · 6★ через %s'),
+    'gui.reward_list': ('Possible rewards', 'Возможные награды'),
+    'msg.boss_reward_cooldown': ('This boss already gave you crystals recently.', 'Этот босс недавно уже приносил вам кристаллы.'),
+    'reason.miniboss': ('mini-boss defeated', 'мини-босс побеждён'),
+    'msg.rank_locked': ('%s requires owner rank %s. The character stays in your collection.',
+                        '%s требует ранг владельца %s. Персонаж остаётся в вашей коллекции.'),
+    'msg.team_full': ('Team capacity exceeded: %s/%s used, this character costs %s.',
+                      'Вместимость отряда превышена: занято %s/%s, этот персонаж стоит %s.'),
+    'msg.stage_cap': ('%s reached the stage limit (level %s). Ascend to continue.',
+                      '%s достиг(ла) предела стадии (уровень %s). Нужно вознесение.'),
+    'msg.stage_cap_book': ('This character is at the stage limit; the book was not used.',
+                           'Персонаж на пределе стадии; книга не потрачена.'),
+    'msg.stage_requirement': ('Not ready to ascend', 'Вознесение пока недоступно'),
+    'msg.stage_trial_done': ('%s completed the ascension trial!', '%s прошёл(ла) испытание вознесения!'),
+    'msg.stage_up': ('%s ascended: %s (level cap %s)', '%s вознёсся(лась): %s (предел уровня %s)'),
+    'stage.req.level': ('Character level %s', 'Уровень персонажа %s'),
+    'stage.req.rank': ('Owner rank %s', 'Ранг владельца %s'),
+    'stage.req.stones': ('Ascension Stones %s/%s', 'Камни вознесения %s/%s'),
+    'stage.req.trial': ('Trial: victories at the limit %s/%s', 'Испытание: победы на пределе %s/%s'),
+    'stage.name.0': ('Initial', 'Начальная'), 'stage.name.1': ('Awakening', 'Пробуждение'),
+    'stage.name.2': ('Growth', 'Развитие'), 'stage.name.3': ('High Level', 'Высокий уровень'),
+    'stage.name.4': ('Ascension', 'Вознесение'),
+    'gui.card.power': ('Power', 'Сила'), 'gui.card.health': ('Health', 'Здоровье'), 'gui.card.damage': ('Damage', 'Урон'),
+    'gui.card.defense': ('Defense', 'Защита'), 'gui.card.magic': ('Magic', 'Магия'),
+    'gui.card.class': ('Class', 'Класс'), 'gui.card.rarity': ('Rarity', 'Редкость'),
+    'gui.card.required_rank': ('Required rank', 'Требуемый ранг'), 'gui.card.team_cost': ('Team cost', 'Стоимость в отряде'),
+    'gui.card.stage': ('Stage', 'Стадия'), 'gui.card.level_cap': ('level cap %s', 'предел ур. %s'),
+    'gui.card.next_stage': ('Next stage — %s', 'Следующая стадия — %s'), 'gui.card.max_stage': ('Final stage reached', 'Достигнута финальная стадия'),
+    'gui.card.team': ('Team capacity: %s/%s', 'Вместимость отряда: %s/%s'),
+    'gui.ascend': ('Ascend', 'Вознести'),
+    'gui.locked_rank': ('Needs rank %s', 'Нужен ранг %s'),
+    'gui.sealed': ('Sealed: fights as %s★ until rank %s', 'Запечатан: сражается как %s★ до ранга %s'),
+    'gui.unlock_level': ('unlocks at level %s', 'откроется на ур. %s'),
+    'gui.unlock_rank': ('needs rank %s', 'нужен ранг %s'),
+    'gui.form_req': ('Form: level %s, rank %s', 'Форма: ур. %s, ранг %s'),
+    'gui.final_boost': ('Level 100: final boost +10%', 'Уровень 100: финальное усиление +10%'),
+}
 RANKS = {'e': ('E — Novice', 'E — Новичок'), 'd': ('D — Apprentice', 'D — Ученик'), 'c': ('C — Fighter', 'C — Боец'), 'b': ('B — Veteran', 'B — Ветеран'),
          'a': ('A — Elite', 'A — Элита'), 's': ('S — Champion', 'S — Чемпион'), 'ss': ('SS — Legend', 'SS — Легенда'), 'sss': ('SSS — Ascended', 'SSS — Вознёсшийся')}
 
 
 def gen():
     for k, (e, r) in UI.items():
+        lang(f'{NS}.{k}', e, r)
+    for k, (e, r) in UI_110.items():
         lang(f'{NS}.{k}', e, r)
     for k, (e, r) in BONUS.items():
         lang(f'{NS}.bonus.{k}', e, r)

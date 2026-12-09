@@ -1,0 +1,20 @@
+{
+  "type": "animegacha:apply_effect",
+  "category": "magic",
+  "mana": 30,
+  "cooldown": 500,
+  "damage": 9,
+  "range": 14,
+  "duration": 60,
+  "particle": "minecraft:falling_dust",
+  "color": "#D8B070",
+  "icon": "Sc",
+  "params": {
+    "effects": [
+      {
+        "effect": "minecraft:slowness",
+        "amplifier": 4
+      }
+    ]
+  }
+}

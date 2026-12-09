@@ -31,6 +31,8 @@ public final class BannerDefinition {
     public final int tenCost;
     public final boolean enabled;
     public final String category;
+    /** Pool used for a rolled rarity this banner has no character of (default: the standard banner). */
+    public final ResourceLocation fillFrom;
 
     private BannerDefinition(ResourceLocation id, JsonObject o) {
         String ns = id.getNamespace();
@@ -54,6 +56,8 @@ public final class BannerDefinition {
         this.tenCost = JsonUtil.integer(o, "ten_cost", -1);
         this.enabled = JsonUtil.bool(o, "enabled", true);
         this.category = JsonUtil.str(o, "category", "anime");
+        String fill = JsonUtil.str(o, "fill_pool", "animegacha:standard");
+        this.fillFrom = fill.equals("none") ? null : ResourceLocation.tryParse(fill);
     }
 
     public static BannerDefinition parse(ResourceLocation id, JsonObject o) {

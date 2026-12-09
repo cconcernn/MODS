@@ -16,19 +16,19 @@
   "color": "#303030",
   "role": "combat",
   "base_stats": {
-    "health": 38,
-    "attack": 7,
-    "defense": 3,
+    "health": 65.0,
+    "attack": 10.5,
+    "defense": 3.3,
     "speed": 0.34,
-    "magic": 0,
+    "magic": 1.0,
     "knockback_resistance": 0.2
   },
   "growth": {
-    "health": 2.1,
-    "attack": 0.3,
-    "defense": 0.12,
+    "health": 2.925,
+    "attack": 0.472,
+    "defense": 0.132,
     "speed": 0,
-    "magic": 0
+    "magic": 0.045
   },
   "abilities": [
     "asta_antimagic_strike",

@@ -1,0 +1,13 @@
+{
+  "type": "animegacha:shield",
+  "category": "support",
+  "mana": 26,
+  "cooldown": 500,
+  "damage": 8,
+  "duration": 160,
+  "radius": 6,
+  "affects_allies": true,
+  "particle": "minecraft:bubble",
+  "color": "#40A8E0",
+  "icon": "Dm"
+}

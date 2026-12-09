@@ -14,6 +14,9 @@ public final class AGClientConfig {
     public static final ForgeConfigSpec.BooleanValue SHOW_RESOURCE_BARS;
     public static final ForgeConfigSpec.BooleanValue SKIP_SUMMON_ANIMATION;
     public static final ForgeConfigSpec.DoubleValue CLIENT_PARTICLES;
+    public static final ForgeConfigSpec.DoubleValue HEAD_YAW_LIMIT;
+    public static final ForgeConfigSpec.DoubleValue HEAD_PITCH_LIMIT;
+    public static final ForgeConfigSpec.DoubleValue HEAD_TURN_RATE;
 
     public enum Anchor { BOTTOM_LEFT, BOTTOM_RIGHT, TOP_LEFT, TOP_RIGHT, BOTTOM_CENTER }
 
@@ -31,6 +34,9 @@ public final class AGClientConfig {
         b.push("visuals");
         SKIP_SUMMON_ANIMATION = b.define("skipSummonAnimation", false);
         CLIENT_PARTICLES = b.comment("Client-side particle multiplier for mod effects").defineInRange("particles", 1.0, 0.0, 2.0);
+        HEAD_YAW_LIMIT = b.comment("Maximum horizontal head turn of companions relative to the body, degrees (each side)").defineInRange("headYawLimit", 70.0, 0.0, 90.0);
+        HEAD_PITCH_LIMIT = b.comment("Maximum vertical head turn of companions, degrees (up and down)").defineInRange("headPitchLimit", 40.0, 0.0, 60.0);
+        HEAD_TURN_RATE = b.comment("How quickly the head follows its target (higher = snappier). 0.35 ~ reaches the target in about half a second").defineInRange("headTurnRate", 0.35, 0.02, 5.0);
         b.pop();
         SPEC = b.build();
     }

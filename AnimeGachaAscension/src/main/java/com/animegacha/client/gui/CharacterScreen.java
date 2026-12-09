@@ -10,6 +10,8 @@ import com.animegacha.character.data.InheritanceDefinition;
 import com.animegacha.character.progression.CharacterLeveling;
 import com.animegacha.character.progression.CharacterProgress;
 import com.animegacha.character.progression.InheritanceManager;
+import com.animegacha.character.progression.Progression;
+import com.animegacha.player.rank.Rank;
 import com.animegacha.character.relationship.BondManager;
 import com.animegacha.client.ClientData;
 import com.animegacha.data.AGData;
@@ -19,6 +21,7 @@ import com.animegacha.util.Lang;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 
@@ -97,6 +100,12 @@ public class CharacterScreen extends AGScreen {
         switch (SECTIONS[section]) {
             case "info" -> {
                 int y = top + boxH - 24;
+                if (com.animegacha.config.AGConfig.STAGES_ENABLED.get() && p.stage < Progression.STAGES - 1) {
+                    AGButton asc = new AGButton(cx, y - 22, cw, 20, Lang.tr("gui.ascend").append(" → ").append(Lang.tr("stage.name." + (p.stage + 1))),
+                            () -> send(ActionPacket.of(ActionPacket.Action.ASCEND, id.toString())));
+                    asc.active = Progression.nextStageRequirements(d, p, c, stones()).stream().allMatch(Progression.Requirement::met);
+                    addRenderableWidget(asc.accent(Theme.GOLD));
+                }
                 AGButton awaken = new AGButton(cx, y, cw / 2 - 2, 20,
                         p.awakening >= CharacterLeveling.MAX_AWAKENING ? Lang.tr("gui.awaken_max") : Lang.tr("gui.awaken", CharacterLeveling.awakenCost(p.awakening)),
                         () -> send(ActionPacket.of(ActionPacket.Action.AWAKEN, id.toString())));
@@ -104,7 +113,7 @@ public class CharacterScreen extends AGScreen {
                 addRenderableWidget(awaken.accent(Theme.GOLD));
                 AGButton book = new AGButton(cx + cw / 2 + 2, y, cw / 2 - 2, 20, Lang.tr("gui.use_exp_book"),
                         () -> send(ActionPacket.of(ActionPacket.Action.USE_EXP_BOOK, id.toString())));
-                book.active = minecraft.player != null && (minecraft.player.getInventory().countItem(ModItems.EXP_BOOK.get()) > 0
+                book.active = p.level < CharacterLeveling.cap(p) && minecraft.player != null && (minecraft.player.getInventory().countItem(ModItems.EXP_BOOK.get()) > 0
                         || minecraft.player.getInventory().countItem(ModItems.GREATER_EXP_BOOK.get()) > 0);
                 addRenderableWidget(book);
             }
@@ -217,38 +226,111 @@ public class CharacterScreen extends AGScreen {
         int y = cy + 30;
         if (p == null) {
             GuiUtil.text(g, font, Lang.tr("gui.not_owned"), cx + 2, y, Theme.BAD);
-            GuiUtil.wrapped(g, font, c.bio(), cx + 2, y + 14, cw - 6, Theme.MUTED);
+            PlayerData pd = ClientData.DATA;
+            GuiUtil.text(g, font, Lang.tr("gui.card.required_rank").append(": " + Progression.requiredRank(c).name()), cx + 2, y + 11,
+                    Progression.rankAllows(pd.rank, c) ? Theme.GOOD : Theme.BAD);
+            if (com.animegacha.config.AGConfig.TEAM_COST_ENABLED.get())
+                GuiUtil.text(g, font, Lang.tr("gui.card.team_cost").append(": " + Progression.teamCost(c)), cx + cw / 2, y + 11, Theme.TEXT);
+            GuiUtil.wrapped(g, font, c.bio(), cx + 2, y + 25, cw - 6, Theme.MUTED);
             return;
         }
         long now = minecraft.level == null ? 0 : minecraft.level.getGameTime();
         switch (SECTIONS[section]) {
             case "info" -> {
+                int half = cw / 2;
                 GuiUtil.text(g, font, Lang.tr("gui.char_level", p.level, p.awakening), cx + 2, y, Theme.TEXT);
+                GuiUtil.text(g, font, Lang.tr("gui.card.stage").append(": ").append(Lang.tr("stage.name." + p.stage)).append(" (")
+                        .append(Lang.tr("gui.card.level_cap", CharacterLeveling.cap(p))).append(")"), cx + half, y, Theme.GOLD);
                 y += 10;
-                GuiUtil.bar(g, cx + 2, y, cw - 8, 4, p.exp / (double) CharacterLeveling.needed(p.level), Theme.ACCENT);
+                GuiUtil.bar(g, cx + 2, y, cw - 8, 4, p.level >= CharacterLeveling.cap(p) ? 1 : p.exp / (double) CharacterLeveling.needed(p.level, c.rarity), Theme.ACCENT);
                 y += 8;
                 GuiUtil.text(g, font, Lang.tr("gui.shards", p.shards), cx + 2, y, Theme.GOLD);
                 if (p.awakening < CharacterLeveling.MAX_AWAKENING)
-                    GuiUtil.text(g, font, Lang.tr("gui.awaken_req", CharacterLeveling.awakenCost(p.awakening), CharacterLeveling.awakenLevel(p.awakening)), cx + cw / 2, y, Theme.MUTED);
+                    GuiUtil.text(g, font, Lang.tr("gui.awaken_req", CharacterLeveling.awakenCost(p.awakening), CharacterLeveling.awakenLevel(p.awakening)), cx + half, y, Theme.MUTED);
                 y += 12;
-                CharacterStats s = CharacterStats.at(c.baseStats, c.growth, p.level, p.awakening);
-                y = stat(g, cx + 2, y, "stat.health", s.health());
-                y = stat(g, cx + 2, y, "stat.attack", s.attack());
-                y = stat(g, cx + 2, y, "stat.defense", s.defense());
-                y = stat(g, cx + 2, y, "stat.speed", s.speed());
-                GuiUtil.text(g, font, Lang.tr("gui.kills", p.kills), cx + 2, y, Theme.MUTED);
+                // requirements & team
+                Rank req = Progression.requiredRank(c);
+                boolean rankOk = Progression.rankAllows(d.rank, c);
+                GuiUtil.text(g, font, Lang.tr("gui.card.required_rank").append(": " + req.name()), cx + 2, y, rankOk ? Theme.GOOD : Theme.BAD);
+                if (com.animegacha.config.AGConfig.TEAM_COST_ENABLED.get())
+                    GuiUtil.text(g, font, Lang.tr("gui.card.team_cost").append(": " + Progression.teamCost(c)), cx + half, y, Theme.TEXT);
                 y += 10;
+                if (Progression.sealed(d.rank, c)) {
+                    GuiUtil.text(g, font, Lang.tr("gui.sealed", Progression.highestAllowedRarity(d.rank), req.name()), cx + 2, y, Theme.BAD);
+                    y += 10;
+                }
+                // effective stats (same formula as the server)
+                double[] st = Progression.cardStats(c, p.level, p.awakening, d.rank);
+                CharacterStats s = CharacterStats.at(c.baseStats, c.growth, p.level, p.awakening);
+                int power = Progression.power(st[0], st[1], st[2], st[3]);
+                GuiUtil.text(g, font, Lang.tr("gui.card.power").append(": "), cx + 2, y, Theme.MUTED);
+                g.drawString(font, String.valueOf(power), cx + 2 + font.width(Lang.tr("gui.card.power").append(": ")), y, Theme.rarity(c.rarity), false);
+                GuiUtil.text(g, font, Lang.tr("gui.card.class").append(": ").append(c.className()), cx + half, y, Theme.TEXT);
+                y += 11;
+                int third = cw / 3;
+                stat2(g, cx + 2, y, "gui.card.health", st[0]);
+                stat2(g, cx + third, y, "gui.card.damage", st[1]);
+                stat2(g, cx + 2 * third, y, "gui.card.defense", st[2]);
+                y += 10;
+                stat2(g, cx + 2, y, "gui.card.magic", st[3]);
+                stat2(g, cx + third, y, "stat.speed", s.speed());
+                GuiUtil.clipped(g, font, Lang.tr("gui.kills", p.kills), cx + 2 * third, y, third - 4, Theme.MUTED);
+                y += 10;
+                if (p.level >= Progression.FINAL_LEVEL) {
+                    GuiUtil.text(g, font, Lang.tr("gui.final_boost"), cx + 2, y, Theme.GOLD);
+                    y += 10;
+                }
                 if (p.isRecovering(now)) {
                     GuiUtil.text(g, font, Lang.tr("gui.recovering", (p.recoveryUntil - now) / 20), cx + 2, y, Theme.BAD);
                     y += 10;
                 }
-                y += 4;
-                GuiUtil.wrapped(g, font, c.bio(), cx + 2, y, cw - 6, Theme.MUTED);
+                // next stage conditions
+                y += 2;
+                if (com.animegacha.config.AGConfig.STAGES_ENABLED.get()) {
+                    if (p.stage >= Progression.STAGES - 1) {
+                        GuiUtil.text(g, font, Lang.tr("gui.card.max_stage"), cx + 2, y, Theme.GOLD);
+                        y += 10;
+                    } else {
+                        GuiUtil.text(g, font, Lang.tr("gui.card.next_stage", Lang.tr("stage.name." + (p.stage + 1))), cx + 2, y, Theme.ACCENT);
+                        y += 10;
+                        int col = 0;
+                        int limit = top + boxH - 24 - 24 - 9;
+                        java.util.List<Progression.Requirement> reqs = Progression.nextStageRequirements(d, p, c, stones());
+                        if (y + ((reqs.size() + 1) / 2 - 1) * 10 > limit) {
+                            // not enough room: one summary line, details in the tooltip
+                            long met = reqs.stream().filter(Progression.Requirement::met).count();
+                            GuiUtil.text(g, font, Component.literal(met + "/" + reqs.size() + " ✔"), cx + 2, y, met == reqs.size() ? Theme.GOOD : Theme.MUTED);
+                            if (GuiUtil.inside(mx, my, cx, y - 10, cw, 20)) {
+                                MutableComponent tip = Component.empty();
+                                for (Progression.Requirement r : reqs) tip.append((r.met() ? "✔ " : "✘ ")).append(Lang.tr(r.key(), r.args())).append("\n");
+                                tooltip = tip;
+                            }
+                            y += 10;
+                            reqs = java.util.List.of();
+                        }
+                        for (Progression.Requirement r : reqs) {
+                            Component line = Component.literal(r.met() ? "✔ " : "✘ ").append(Lang.tr(r.key(), r.args()));
+                            GuiUtil.clipped(g, font, line, cx + 2 + col * half, y, half - 4, r.met() ? Theme.GOOD : Theme.MUTED);
+                            if (++col == 2) {
+                                col = 0;
+                                y += 10;
+                            }
+                        }
+                        if (col != 0) y += 10;
+                    }
+                }
+                int bottom = top + boxH - 24 - (com.animegacha.config.AGConfig.STAGES_ENABLED.get() && p.stage < Progression.STAGES - 1 ? 24 : 2);
+                if (y + 20 < bottom) {
+                    y += 3;
+                    int maxLines = (bottom - y) / 9;
+                    var lines = font.split(c.bio(), cw - 6);
+                    for (int i = 0; i < Math.min(maxLines, lines.size()); i++) g.drawString(font, lines.get(i), cx + 2, y + i * 9, Theme.MUTED, false);
+                }
             }
             case "abilities" -> {
                 // inheritance list first (buttons are created in build() at matching rows)
-                GuiUtil.text(g, font, Lang.tr("gui.inheritance"), cx + 2, y, Theme.ACCENT);
-                int iy = cy + 42;
+                if (!c.inheritance.isEmpty()) GuiUtil.text(g, font, Lang.tr("gui.inheritance"), cx + 2, y, Theme.ACCENT);
+                int iy = c.inheritance.isEmpty() ? y - 4 : cy + 42;
                 for (InheritanceDefinition inh : c.inheritance) {
                     AbilityDefinition a = AGData.ABILITIES.get(inh.ability());
                     if (a == null) continue;
@@ -320,6 +402,15 @@ public class CharacterScreen extends AGScreen {
         }
     }
 
+    private void stat2(GuiGraphics g, int x, int y, String key, double v) {
+        int lw = GuiUtil.clipped(g, font, Lang.tr(key), x, y, 50, Theme.MUTED);
+        g.drawString(font, String.format("%.1f", v), x + Math.max(lw + 4, 40), y, Theme.TEXT, false);
+    }
+
+    private int stones() {
+        return minecraft == null || minecraft.player == null ? 0 : minecraft.player.getInventory().countItem(ModItems.ASCENSION_STONE.get());
+    }
+
     private int stat(GuiGraphics g, int x, int y, String key, double v) {
         GuiUtil.text(g, font, Lang.tr(key), x, y, Theme.MUTED);
         g.drawString(font, String.format("%.1f", v), x + 80, y, Theme.TEXT, false);
@@ -334,7 +425,20 @@ public class CharacterScreen extends AGScreen {
         Component label = a.name().copy();
         if (a.ultimate) label = label.copy().append(" ★");
         if (passive) label = label.copy().append(" ").append(Lang.tr("gui.passive"));
-        GuiUtil.text(g, font, label, x + 12, y, a.ultimate ? Theme.GOLD : Theme.TEXT);
+        CharacterDefinition c = def();
+        CharacterProgress p = ClientData.DATA.character(id);
+        boolean unlocked = c == null || p == null || Progression.abilityUnlocked(c, aid, p.level, ClientData.DATA.rank, Progression.sealed(ClientData.DATA.rank, c));
+        int lw = GuiUtil.clipped(g, font, label, x + 12, y, unlocked ? w - 14 : w / 2, unlocked ? (a.ultimate ? Theme.GOLD : Theme.TEXT) : Theme.DIM);
+        if (!unlocked && c != null) {
+            int lvl = Progression.unlockLevel(c, aid);
+            Rank rr = Progression.abilityRank(c, aid);
+            Component why;
+            if (p.level < lvl) why = Lang.tr("gui.unlock_level", lvl);
+            else if (!ClientData.DATA.rank.atLeast(rr)) why = Lang.tr("gui.unlock_rank", rr.name());
+            else if (Progression.sealed(ClientData.DATA.rank, c)) why = Lang.tr("gui.locked_rank", Progression.requiredRank(c).name());
+            else why = Lang.tr("gui.form_req", Progression.FORM_LEVEL, com.animegacha.config.AGConfig.FORM_RANK.get());
+            GuiUtil.clipped(g, font, Component.literal("— ").append(why), x + 12 + lw + 6, y, w - lw - 20, Theme.MUTED);
+        }
         if (GuiUtil.inside(mx, my, x, y, w, 10)) tooltip = a.description();
         return y + 11;
     }

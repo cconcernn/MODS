@@ -1,12 +1,13 @@
 """Regenerates all Anime Gacha data/lang JSON. Run: python3 tools/datagen/gen.py"""
 import os, shutil, json, sys
 sys.path.insert(0, os.path.dirname(__file__))
-import common, abilities_chars, characters, classes, misc, lang_ui
+import common, abilities_chars, characters, characters_110, classes, misc, lang_ui
 
 for sub in ('gacha_characters', 'gacha_abilities', 'gacha_banners', 'gacha_classes', 'gacha_quests'):
     shutil.rmtree(os.path.join(common.DATA, sub), ignore_errors=True)
 abilities_chars.gen()
 characters.gen()
+characters_110.gen()
 classes.gen()
 misc.gen()
 lang_ui.gen()

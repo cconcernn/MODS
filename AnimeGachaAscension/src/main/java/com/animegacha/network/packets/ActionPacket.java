@@ -35,7 +35,7 @@ public record ActionPacket(Action action, String a, String b, int n) {
     public enum Action {
         PULL, SET_TARGET, REDEEM_TARGET, ALLOCATE_STAT, CHOOSE_CLASS, UNLOCK_NODE, RESET_SKILLS, SET_SLOT, USE_ABILITY,
         SUMMON, RECALL, PARTY_ADD, PARTY_REMOVE, SET_MODE, AWAKEN, COSTUME, LEARN, EQUIP, REVIVE_ITEM, CLAIM_QUEST,
-        SUMMON_PARTY, RECALL_ALL, CYCLE_MODES, USE_EXP_BOOK, REQUEST_SYNC
+        SUMMON_PARTY, RECALL_ALL, CYCLE_MODES, USE_EXP_BOOK, REQUEST_SYNC, ASCEND
     }
 
     private static final int MAX_STR = 256;
@@ -181,6 +181,12 @@ public record ActionPacket(Action action, String a, String b, int n) {
             }
             case USE_EXP_BOOK -> {
                 if (ra == null || d.character(ra) == null) return;
+                var prog = d.character(ra);
+                if (prog.level >= CharacterLeveling.cap(prog)) {
+                    // never consume a book that would give nothing
+                    player.displayClientMessage(com.animegacha.util.Lang.tr("msg.stage_cap_book"), true);
+                    return;
+                }
                 for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
                     ItemStack s = player.getInventory().getItem(i);
                     if (s.getItem() instanceof com.animegacha.registry.items.ExpBookItem book) {
@@ -192,6 +198,9 @@ public record ActionPacket(Action action, String a, String b, int n) {
                 }
             }
             case REQUEST_SYNC -> d.markDirty();
+            case ASCEND -> {
+                if (ra != null) CharacterLeveling.ascend(player, ra);
+            }
         }
     }
 }

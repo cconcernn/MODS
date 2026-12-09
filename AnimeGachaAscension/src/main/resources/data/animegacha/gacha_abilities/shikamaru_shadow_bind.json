@@ -1,0 +1,26 @@
+{
+  "type": "animegacha:apply_effect",
+  "category": "magic",
+  "mana": 24,
+  "cooldown": 420,
+  "damage": 0,
+  "range": 14,
+  "duration": 100,
+  "radius": 3,
+  "particle": "minecraft:squid_ink",
+  "color": "#303040",
+  "icon": "Sb",
+  "params": {
+    "aoe": 1,
+    "effects": [
+      {
+        "effect": "minecraft:slowness",
+        "amplifier": 5
+      },
+      {
+        "effect": "minecraft:weakness",
+        "amplifier": 1
+      }
+    ]
+  }
+}

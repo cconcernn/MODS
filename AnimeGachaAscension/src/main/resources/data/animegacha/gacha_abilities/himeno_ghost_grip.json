@@ -1,0 +1,24 @@
+{
+  "type": "animegacha:apply_effect",
+  "category": "magic",
+  "mana": 22,
+  "cooldown": 360,
+  "damage": 4,
+  "range": 12,
+  "duration": 80,
+  "particle": "minecraft:soul",
+  "color": "#9AA8C0",
+  "icon": "Gh",
+  "params": {
+    "effects": [
+      {
+        "effect": "minecraft:slowness",
+        "amplifier": 3
+      },
+      {
+        "effect": "minecraft:weakness",
+        "amplifier": 0
+      }
+    ]
+  }
+}

@@ -3,6 +3,7 @@ package com.animegacha.client.gui;
 import com.animegacha.capability.PlayerData;
 import com.animegacha.character.data.CharacterDefinition;
 import com.animegacha.character.progression.CharacterProgress;
+import com.animegacha.character.progression.Progression;
 import com.animegacha.client.ClientData;
 import com.animegacha.data.AGData;
 import com.animegacha.network.packets.ActionPacket;
@@ -178,6 +179,14 @@ public class CollectionScreen extends AGScreen {
                     if (d.active.containsKey(c.id)) g.fill(x + cardW - 12, y + 2, x + cardW - 8, y + 6, Theme.GOOD);
                     if (p.isRecovering(now)) g.fill(x + 2, y + 2, x + 6, y + 6, Theme.BAD);
                 }
+                if (!Progression.rankAllows(d.rank, c)) {
+                    // rank requirement badge: the character stays in the collection, it is only locked or sealed
+                    String need = Progression.requiredRank(c).name();
+                    boolean sealed = com.animegacha.config.AGConfig.RANK_LOCK_MODE.get() == com.animegacha.config.AGConfig.RankLockMode.SEAL;
+                    int bw = font.width(need) + 4;
+                    g.fill(x + 2, y + 9, x + 2 + bw, y + 19, sealed ? 0xC0806020 : 0xC0802020);
+                    g.drawString(font, need, x + 4, y + 10, Theme.TEXT, false);
+                }
             }
         }
         // party bar
@@ -192,7 +201,10 @@ public class CollectionScreen extends AGScreen {
             int col = d.active.containsKey(id) ? Theme.GOOD : Theme.TEXT;
             x += GuiUtil.clipped(g, font, c.name(), x, py + 2, barEnd - x, col) + 8;
         }
-        GuiUtil.text(g, font, Lang.tr("gui.collection_count", d.collection.size(), (int) AGData.CHARACTERS.values().stream().filter(c -> !c.hidden).count()), left + 4, py + 13, Theme.DIM);
+        Component count = Lang.tr("gui.collection_count", d.collection.size(), (int) AGData.CHARACTERS.values().stream().filter(c -> !c.hidden).count());
+        GuiUtil.text(g, font, count, left + 4, py + 13, Theme.DIM);
+        if (com.animegacha.config.AGConfig.TEAM_COST_ENABLED.get())
+            GuiUtil.text(g, font, Lang.tr("gui.card.team", Progression.usedCapacity(d), Progression.capacity(d.rank)), left + 12 + font.width(count), py + 13, Theme.MUTED);
     }
 
     @Override
@@ -203,6 +215,12 @@ public class CollectionScreen extends AGScreen {
             lines.add(c.name().copy().withStyle(s -> s.withColor(Theme.rarity(c.rarity))));
             lines.add(c.animeName());
             lines.add(c.className());
+            PlayerData d = ClientData.DATA;
+            boolean ok = Progression.rankAllows(d.rank, c);
+            lines.add(Lang.tr("gui.card.required_rank").append(": " + Progression.requiredRank(c).name())
+                    .withStyle(s -> s.withColor(ok ? Theme.GOOD : Theme.BAD)));
+            if (com.animegacha.config.AGConfig.TEAM_COST_ENABLED.get())
+                lines.add(Lang.tr("gui.card.team_cost").append(": " + Progression.teamCost(c)).withStyle(s -> s.withColor(Theme.MUTED)));
             g.renderComponentTooltip(font, lines, mx, my);
         }
     }

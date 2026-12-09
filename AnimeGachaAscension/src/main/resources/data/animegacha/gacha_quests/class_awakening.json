@@ -11,7 +11,13 @@
     }
   ],
   "rewards": {
-    "crystals": 400,
-    "skill_points": 2
+    "crystals": 100,
+    "skill_points": 2,
+    "items": [
+      {
+        "item": "animegacha:ascension_stone",
+        "count": 1
+      }
+    ]
   }
 }

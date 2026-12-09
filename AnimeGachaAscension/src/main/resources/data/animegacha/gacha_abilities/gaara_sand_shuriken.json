@@ -1,0 +1,17 @@
+{
+  "type": "animegacha:projectile",
+  "category": "magic",
+  "mana": 16,
+  "cooldown": 120,
+  "damage": 4,
+  "range": 20,
+  "count": 3,
+  "speed": 1.4,
+  "radius": 0,
+  "particle": "minecraft:falling_dust",
+  "color": "#D8B070",
+  "icon": "Sh",
+  "params": {
+    "spread": 12
+  }
+}

@@ -14,15 +14,15 @@
   "color": "#C8202A",
   "role": "combat",
   "base_stats": {
-    "health": 32,
-    "attack": 6,
-    "defense": 2,
+    "health": 47.2,
+    "attack": 7.0,
+    "defense": 2.0,
     "speed": 0.31,
-    "magic": 4
+    "magic": 3.99
   },
   "growth": {
-    "health": 1.8,
-    "attack": 0.27,
+    "health": 2.124,
+    "attack": 0.315,
     "defense": 0.08,
     "speed": 0,
     "magic": 0.18

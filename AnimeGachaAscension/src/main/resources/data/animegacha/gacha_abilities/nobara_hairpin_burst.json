@@ -1,0 +1,13 @@
+{
+  "type": "animegacha:area_burst",
+  "category": "magic",
+  "mana": 24,
+  "cooldown": 300,
+  "damage": 7,
+  "range": 16,
+  "radius": 3,
+  "count": 1,
+  "particle": "minecraft:crit",
+  "color": "#C06040",
+  "icon": "Hp"
+}
