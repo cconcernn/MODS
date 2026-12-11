@@ -40,6 +40,8 @@ minecraft {
             // optional: -PagQuickPlayMp=localhost:25565 joins a server directly, -PagUser=<name> sets the offline user name
             if (project.hasProperty('agQuickPlayMp')) args '--quickPlayMultiplayer', project.property('agQuickPlayMp')
             if (project.hasProperty('agUser')) args '--username', project.property('agUser')
+            // optional: -PagSize=1280x720 sets the window size (model studio renders)
+            if (project.hasProperty('agSize')) args '--width', project.property('agSize').split('x')[0], '--height', project.property('agSize').split('x')[1]
             // -PagDebugHead logs companion head angles (CompanionModel)
             if (project.hasProperty('agDebugHead')) property 'animegacha.debugHead', 'true'
         }
