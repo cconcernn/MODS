@@ -167,6 +167,8 @@ public class CompanionModel extends GeoModel<CompanionEntity> {
         else {
             String a = action(e, instanceId);
             drawn = e.getMainHandItem().isEmpty() && (e.isAggressive() || "attack".equals(a) || "ability".equals(a) || "ultimate".equals(a));
+            if (DEBUG && e.tickCount % 10 == 0) AnimeGacha.LOGGER.info("[weapon] id={} aggressive={} action='{}' mainHandEmpty={} drawn={}",
+                    e.getId(), e.isAggressive(), a, e.getMainHandItem().isEmpty(), drawn);
         }
         for (String n : HAND_BONES) getBone(n).ifPresent(b -> b.setHidden(!drawn));
         for (String n : STOWED_BONES) getBone(n).ifPresent(b -> b.setHidden(drawn));

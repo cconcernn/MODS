@@ -1,7 +1,17 @@
 # DEVELOPMENT_STATUS — Anime Gacha: Ascension
 
-**Версия:** 1.1.0 · **Платформа:** Minecraft 1.20.1, Forge 47.4.28, GeckoLib 4.4.9, Java 17
-**Состояние:** 1.1.0 собрана; 27/27 GameTest; обновление настоящего мира 1.0.0 на production-сервере проверено; клиент — на скриншотах. Мультиплеер с несколькими клиентами в 1.1.0 не повторялся ([docs/TEST_REPORT.md](docs/TEST_REPORT.md)).
+**Версия:** 1.2.0 · **Платформа:** Minecraft 1.20.1, Forge 47.4.28, GeckoLib 4.4.9, Java 17
+**Состояние:** 1.2.0 собрана; 27/27 GameTest; все 31 модель проверены `check_models.py` и в клиенте (скриншоты в `screenshots/1.2.0/`); мультиплеер на production-сервере с обновлённым миром проверен ([docs/TEST_REPORT.md](docs/TEST_REPORT.md)).
+
+## Версия 1.2.0 — Character Model Overhaul
+
+- Все модели персонажей, костюмов и форм пересобраны в voxel-anime стиле. Генератор: `tools/modelgen/gen_hd.py`.
+  - Объёмные волосы, одежда слоями, аксессуары.
+  - Оружие на костях `weapon_hand`, `weapon_hand_l`, `weapon_stowed`.
+  - Шесть выражений лица.
+  - Вторичная анимация волос и ткани.
+- Клиентский код: выбор выражения и показ оружия в `CompanionModel`; студия просмотра `/agstudio` (`StudioScreen`).
+- Не сделано: файлы `.bbmodel` (поставляется geo.json, который открывает Blockbench); ручная доводка моделей художником.
 
 ## Версия 1.1.0
 
