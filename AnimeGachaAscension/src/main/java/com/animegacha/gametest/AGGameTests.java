@@ -625,4 +625,113 @@ public class AGGameTests {
         check(h, !Float.isNaN(com.animegacha.util.HeadLook.approach(Float.NaN, 10, 1, 0.35)), "NaN not guarded");
         h.succeed();
     }
+
+    // ------------------------------------------------------------------ 1.3.0: chat brain & jobs
+
+    /** Test hook: when true, every block break is vetoed like a claim/protection mod would do. */
+    private static volatile boolean denyBreaks;
+    static {
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener((net.minecraftforge.event.level.BlockEvent.BreakEvent ev) -> {
+            if (denyBreaks) ev.setCanceled(true);
+        });
+    }
+
+    @GameTest(template = T)
+    public static void brainOfflineIntents(GameTestHelper h) {
+        Object[][] cases = {
+                {"иди в шахту", "MINE"}, {"go mine some ore", "MINE"}, {"tell me more about you", "NONE"},
+                {"собери урожай", "HARVEST"}, {"найди еды", "FIND_FOOD"}, {"I'm hungry", "FIND_FOOD"}, {"наруби дров", "CHOP_WOOD"},
+                {"иди ко мне", "COME"}, {"за мной", "FOLLOW"}, {"стой тут", "STAY"}, {"хватит копать", "STOP"},
+                {"отдай что собрал", "GIVE_ITEMS"}, {"great job", "NONE"}, {"победа!", "NONE"}, {"как дела?", "NONE"}};
+        for (Object[] c : cases) {
+            String got = com.animegacha.brain.OfflineBrain.parse((String) c[0]).name();
+            check(h, got.equals(c[1]), "'" + c[0] + "' -> " + got + ", expected " + c[1]);
+        }
+        check(h, com.animegacha.brain.ChatBrain.addressLength("леви, иди в шахту", "леви") == 6, "address prefix not found");
+        check(h, com.animegacha.brain.ChatBrain.addressLength("левиафан", "леви") < 0, "alias matched inside a longer word");
+        check(h, com.animegacha.brain.ChatBrain.addressLength("@levi go", "levi") == 6, "@name not accepted");
+        h.succeed();
+    }
+
+    @GameTest(template = T)
+    public static void brainReplyParsing(GameTestHelper h) {
+        var r = com.animegacha.brain.LlmClient.parseReply("{\"reply\":\"Тц. Ладно.\",\"action\":\"mine\"}");
+        check(h, "Тц. Ладно.".equals(r.reply()) && r.action() == com.animegacha.brain.CompanionAction.MINE, "strict JSON: " + r);
+        r = com.animegacha.brain.LlmClient.parseReply("Sure! ```json\n{\"reply\": \"On it\", \"action\": \"chop_wood\"}\n```");
+        check(h, "On it".equals(r.reply()) && r.action() == com.animegacha.brain.CompanionAction.CHOP_WOOD, "fenced JSON: " + r);
+        r = com.animegacha.brain.LlmClient.parseReply("<think>x</think>Just text\nsecond line");
+        check(h, "Just text second line".equals(r.reply()) && r.action() == com.animegacha.brain.CompanionAction.NONE, "plain text: " + r);
+        r = com.animegacha.brain.LlmClient.parseReply("{\"reply\":\"x\",\"action\":\"launch_nukes\"}");
+        check(h, r.action() == com.animegacha.brain.CompanionAction.NONE, "unknown action accepted");
+        check(h, com.animegacha.brain.LlmClient.parseReply("   ").reply() == null, "empty reply accepted");
+        check(h, !com.animegacha.brain.LlmClient.parseReply("{\"reply\":\"\u00a7kx\",\"action\":\"none\"}").reply().contains("\u00a7"), "formatting code kept");
+        h.succeed();
+    }
+
+    private static CompanionEntity worker(GameTestHelper h, ServerPlayer p, String id) {
+        PlayerData d = AGCapabilities.get(p);
+        d.rank = com.animegacha.player.rank.Rank.SSS;
+        ResourceLocation rl = new ResourceLocation(AnimeGacha.MODID, id);
+        GachaService.grant(p, d, rl, STANDARD);
+        PartyManager.summon(p, rl);
+        return PartyManager.findActive(p, rl);
+    }
+
+    @GameTest(template = T, timeoutTicks = 60)
+    public static void jobHarvestReplantsAndRespectsProtection(GameTestHelper h) {
+        ServerPlayer p = player(h);
+        CompanionEntity e = worker(h, p, "power");
+        check(h, e != null, "no companion");
+        net.minecraft.core.BlockPos soil = new net.minecraft.core.BlockPos(4, 1, 4);
+        h.setBlock(soil, net.minecraft.world.level.block.Blocks.FARMLAND);
+        net.minecraft.world.level.block.CropBlock wheat = (net.minecraft.world.level.block.CropBlock) net.minecraft.world.level.block.Blocks.WHEAT;
+        h.setBlock(soil.above(), wheat.getStateForAge(wheat.getMaxAge()));
+        net.minecraft.core.BlockPos abs = h.absolutePos(soil.above());
+        var st = h.getLevel().getBlockState(abs);
+        check(h, com.animegacha.character.ai.WorkScanner.matches(e, h.getLevel(), com.animegacha.character.ai.WorkTask.HARVEST, abs, st), "ripe wheat not recognised");
+        denyBreaks = true;
+        boolean ok;
+        try {
+            ok = com.animegacha.character.ai.WorkScanner.harvest(e, h.getLevel(), com.animegacha.character.ai.WorkTask.HARVEST, abs, st);
+        } finally {
+            denyBreaks = false;
+        }
+        check(h, !ok && h.getLevel().getBlockState(abs).is(net.minecraft.world.level.block.Blocks.WHEAT)
+                && wheat.isMaxAge(h.getLevel().getBlockState(abs)), "a vetoed break still changed the crop");
+        ok = com.animegacha.character.ai.WorkScanner.harvest(e, h.getLevel(), com.animegacha.character.ai.WorkTask.HARVEST, abs, st);
+        var after = h.getLevel().getBlockState(abs);
+        check(h, ok, "harvest failed");
+        check(h, after.is(net.minecraft.world.level.block.Blocks.WHEAT) && wheat.getAge(after) == 0, "not replanted: " + after);
+        check(h, e.carry().countItem(net.minecraft.world.item.Items.WHEAT) >= 1, "no wheat in the bag");
+        check(h, !com.animegacha.character.ai.WorkScanner.matches(e, h.getLevel(), com.animegacha.character.ai.WorkTask.HARVEST, abs, after), "young crop counted as ripe");
+        e.handOver(p);
+        check(h, e.carry().isEmpty() && p.getInventory().countItem(net.minecraft.world.item.Items.WHEAT) >= 1, "hand-over failed");
+        PartyManager.recall(p, e.getCharacterId());
+        h.succeed();
+    }
+
+    @GameTest(template = T, timeoutTicks = 60)
+    public static void jobMiningNeedsTheRightTool(GameTestHelper h) {
+        ServerPlayer p = player(h);
+        CompanionEntity e = worker(h, p, "levi");
+        check(h, e != null, "no companion");
+        net.minecraft.core.BlockPos coal = h.absolutePos(new net.minecraft.core.BlockPos(4, 2, 4));
+        net.minecraft.core.BlockPos diamond = h.absolutePos(new net.minecraft.core.BlockPos(6, 2, 4));
+        h.getLevel().setBlockAndUpdate(coal, net.minecraft.world.level.block.Blocks.COAL_ORE.defaultBlockState());
+        h.getLevel().setBlockAndUpdate(diamond, net.minecraft.world.level.block.Blocks.DIAMOND_ORE.defaultBlockState());
+        var mine = com.animegacha.character.ai.WorkTask.MINE;
+        e.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, net.minecraft.world.item.ItemStack.EMPTY);
+        check(h, com.animegacha.character.ai.WorkScanner.matches(e, h.getLevel(), mine, coal, h.getLevel().getBlockState(coal)), "coal ore not minable bare-handed");
+        check(h, !com.animegacha.character.ai.WorkScanner.matches(e, h.getLevel(), mine, diamond, h.getLevel().getBlockState(diamond)), "diamond ore minable without an iron pickaxe");
+        e.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.IRON_PICKAXE));
+        check(h, com.animegacha.character.ai.WorkScanner.matches(e, h.getLevel(), mine, diamond, h.getLevel().getBlockState(diamond)), "iron pickaxe does not reach diamond ore");
+        check(h, com.animegacha.character.ai.WorkScanner.harvest(e, h.getLevel(), mine, coal, h.getLevel().getBlockState(coal)), "mining failed");
+        check(h, h.getLevel().getBlockState(coal).isAir() && e.carry().countItem(net.minecraft.world.item.Items.COAL) >= 1, "coal not mined into the bag");
+        // the bag survives a recall: it goes to the owner (fake owners are offline, so it drops in the world instead)
+        int before = h.getLevel().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, e.getBoundingBox().inflate(4)).size();
+        PartyManager.recall(p, e.getCharacterId());
+        int dropped = h.getLevel().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, e.getBoundingBox().inflate(4)).size();
+        check(h, dropped > before, "carried items vanished on recall");
+        h.succeed();
+    }
 }

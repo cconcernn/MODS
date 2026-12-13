@@ -68,6 +68,17 @@ public final class AGCommands {
         LiteralArgumentBuilder<CommandSourceStack> root = Commands.literal("animegacha");
         root.then(Commands.literal("help").executes(AGCommands::help));
         root.executes(AGCommands::help);
+        root.then(Commands.literal("brain").executes(c -> ok(c, () -> Component.literal("Companion chat brain: " + com.animegacha.brain.ChatBrain.status()
+                + ". Talk by starting a chat message with a summoned companion's name, e.g. \"Levi, go mine\"."))));
+        root.then(admin("brain_reload").executes(c -> com.animegacha.AnimeGacha.reloadAIConfig()
+                ? ok(c, () -> Component.literal("Reloaded animegacha-ai.toml. Chat brain: " + com.animegacha.brain.ChatBrain.status()))
+                : fail(c, "Could not reload animegacha-ai.toml")));
+        root.then(admin("brain_chat").then(player().then(Commands.argument("message", com.mojang.brigadier.arguments.StringArgumentType.greedyString())
+                .executes(c -> {
+                    ServerPlayer p = target(c);
+                    com.animegacha.brain.ChatBrain.handle(p, com.mojang.brigadier.arguments.StringArgumentType.getString(c, "message"));
+                    return 1;
+                }))));
 
         root.then(admin("give_character").then(player().then(Commands.argument("character", ResourceLocationArgument.id()).suggests(CHARACTERS)
                 .executes(c -> giveCharacter(c, target(c), id(c, "character"))))));
@@ -283,14 +294,14 @@ public final class AGCommands {
 
     private static int help(CommandContext<CommandSourceStack> c) {
         String[] lines = {
-                "/animegacha help", "/animegacha summon <character>  — summon your own character", "/animegacha recall_all",
+                "/animegacha help", "/animegacha brain  — chat brain status (talk: \"<name>, <message>\" in chat)", "/animegacha summon <character>  — summon your own character", "/animegacha recall_all",
                 "[op] give_character <player> <character>", "[op] remove_character <player> <character> confirm",
                 "[op] give_currency <player> <amount>", "[op] set_level <player> <level>", "[op] add_exp <player> <amount>",
                 "[op] set_rank <player> <E..SSS>", "[op] give_stat_points <player> <amount>", "[op] reset_stats <player> confirm",
                 "[op] reset_skills <player> confirm", "[op] unlock_skill <player> <class/node>", "[op] character_level <player> <character> <level>",
                 "[op] character_bond <player> <character> <0-10>", "[op] character_stage <player> <character> <0-4>",
                 "[op] transform <player> <character> <form|base>", "[op] reset_pity <player> confirm",
-                "[op] revive <player>", "[op] repair_attributes <player> [strip]", "[op] debug"};
+                "[op] revive <player>", "[op] brain_reload", "[op] brain_chat <player> <message>", "[op] repair_attributes <player> [strip]", "[op] debug"};
         c.getSource().sendSuccess(() -> Component.literal("Anime Gacha: Ascension commands").withStyle(ChatFormatting.LIGHT_PURPLE, ChatFormatting.BOLD), false);
         for (String l : lines) c.getSource().sendSuccess(() -> Component.literal("  " + l).withStyle(ChatFormatting.GRAY), false);
         return 1;

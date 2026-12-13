@@ -245,6 +245,46 @@ UI_110 = {
 RANKS = {'e': ('E — Novice', 'E — Новичок'), 'd': ('D — Apprentice', 'D — Ученик'), 'c': ('C — Fighter', 'C — Боец'), 'b': ('B — Veteran', 'B — Ветеран'),
          'a': ('A — Elite', 'A — Элита'), 's': ('S — Champion', 'S — Чемпион'), 'ss': ('SS — Legend', 'SS — Легенда'), 'sss': ('SSS — Ascended', 'SSS — Вознёсшийся')}
 
+# 1.3.0: companion chat brain and jobs (full keys)
+BRAIN_130 = {
+    'brain.ack.aggressive.0': ('Any monster I see is mine.', 'Любой монстр в поле зрения — мой.'),
+    'brain.ack.aggressive.1': ('Going on the offensive.', 'Переходим в наступление.'),
+    'brain.ack.chop_wood.0': ("I'll cut some wood from the trees nearby.", 'Нарублю дерева поблизости.'),
+    'brain.ack.chop_wood.1': ('Logs, coming up.', 'Будут брёвна.'),
+    'brain.ack.come.0': ('On my way.', 'Уже иду.'),
+    'brain.ack.come.1': ('Coming!', 'Бегу!'),
+    'brain.ack.defend.0': ("I'll keep you covered.", 'Прикрою тебя.'),
+    'brain.ack.defend.1': ("Nobody touches you while I'm here.", 'Пока я рядом, тебя никто не тронет.'),
+    'brain.ack.find_food.0': ("I'll find us something to eat.", 'Найду нам что-нибудь поесть.'),
+    'brain.ack.find_food.1': ('Food run. Back soon.', 'Пошёл за едой. Скоро вернусь.'),
+    'brain.ack.follow.0': ('Right behind you.', 'Иду за тобой.'),
+    'brain.ack.follow.1': ('Lead the way.', 'Веди.'),
+    'brain.ack.give_items.0': ("Here, take what I've gathered.", 'Держи, вот что я собрал.'),
+    'brain.ack.give_items.1': ('Coming over to hand it to you.', 'Сейчас подойду и отдам.'),
+    'brain.ack.harvest.0': ("I'll gather the ripe crops and replant them.", 'Соберу спелый урожай и посажу заново.'),
+    'brain.ack.harvest.1': ('Harvest time. Leave it to me.', 'Время урожая. Положись на меня.'),
+    'brain.ack.mine.0': ("Heading for the rock. I'll bring back whatever ore I find.", 'Иду к камню. Принесу всю руду, что найду.'),
+    'brain.ack.mine.1': ("Mining it is. Don't wander off.", 'Копаем. Далеко не уходи.'),
+    'brain.ack.passive.0': ('No fighting. Understood.', 'Без драк. Понял.'),
+    'brain.ack.passive.1': ("I'll keep my hands to myself.", 'Руки держу при себе.'),
+    'brain.ack.stay.0': ("I'll hold this spot.", 'Держу это место.'),
+    'brain.ack.stay.1': ("Fine. I'm waiting here.", 'Ладно. Жду здесь.'),
+    'brain.ack.stop.0': ('Alright, dropping it.', 'Ладно, бросаю.'),
+    'brain.ack.stop.1': ("Stopping. I'll bring back what I have.", 'Останавливаюсь. Принесу, что успел собрать.'),
+    'brain.ack.wander.0': ("I'll stretch my legs around here.", 'Пройдусь тут неподалёку.'),
+    'brain.ack.wander.1': ('Call me if you need me.', 'Позови, если понадоблюсь.'),
+    'brain.offline_fallback': ('The chat brain could not be reached; answering with the offline brain.', 'ИИ-мозг недоступен, отвечает офлайн-мозг.'),
+    'brain.thinking': ('%s is thinking...', '%s думает...'),
+    'brain.work.blocked': ('Something is stopping me from touching blocks here (protected area?).', 'Что-то не даёт мне трогать блоки здесь (защищённая территория?).'),
+    'brain.work.disabled': ('Jobs are turned off on this server.', 'Работы отключены на этом сервере.'),
+    'brain.work.done': ('Done. Here you go: %s items.', 'Готово. Держи: %s шт.'),
+    'brain.work.empty': ('My bag is empty.', 'Сумка пуста.'),
+    'brain.work.nothing.chop_wood': ("I see no trees I'm allowed to cut nearby.", 'Не вижу рядом деревьев, которые можно рубить.'),
+    'brain.work.nothing.find_food': ("I couldn't find any food nearby.", 'Поблизости не нашлось еды.'),
+    'brain.work.nothing.harvest': ('Nothing is ripe around here yet.', 'Тут пока ничего не созрело.'),
+    'brain.work.nothing.mine': ('I found no ore I can mine around here. Take me to a cave, or give me a better pickaxe.', 'Здесь нет руды, которую я могу добыть. Отведи меня в пещеру или дай кирку получше.'),
+}
+
 
 def gen():
     for k, (e, r) in UI.items():
@@ -256,6 +296,8 @@ def gen():
     for k, (e, r) in UPGRADE.items():
         lang(f'{NS}.upgrade.{k}', e, r)
     for k, (e, r) in OTHER.items():
+        lang(k, e, r)
+    for k, (e, r) in BRAIN_130.items():
         lang(k, e, r)
     for i in range(1, 7):
         lang(f'key.animegacha.ability_{i}', f'Ability slot {i}', f'Слот способности {i}')

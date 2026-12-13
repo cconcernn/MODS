@@ -19,6 +19,14 @@ public final class AGConfig {
     public static final ForgeConfigSpec.DoubleValue PARTICLE_MULTIPLIER;
     public static final ForgeConfigSpec.BooleanValue COMPANION_CHAT;
 
+    // ---- Companion work (jobs given from chat)
+    public static final ForgeConfigSpec.BooleanValue WORK_ENABLED;
+    public static final ForgeConfigSpec.BooleanValue WORK_BREAK_BLOCKS;
+    public static final ForgeConfigSpec.BooleanValue WORK_HUNTING;
+    public static final ForgeConfigSpec.IntValue WORK_RADIUS;
+    public static final ForgeConfigSpec.IntValue WORK_MAX_ACTIONS;
+    public static final ForgeConfigSpec.IntValue WORK_MAX_SECONDS;
+
     // ---- Player levels
     public static final ForgeConfigSpec.IntValue MAX_PLAYER_LEVEL;
     public static final ForgeConfigSpec.DoubleValue EXP_MULTIPLIER;
@@ -296,6 +304,17 @@ public final class AGConfig {
         TELEPORT_DISTANCE = b.defineInRange("teleportDistance", 16.0, 6.0, 128.0);
         COMPANION_DAMAGE_MULTIPLIER = b.defineInRange("damageMultiplier", 1.0, 0.0, 100.0);
         COMPANION_HEALTH_MULTIPLIER = b.defineInRange("healthMultiplier", 1.0, 0.01, 100.0);
+        b.pop();
+
+        b.comment("Jobs companions do when asked in chat (mine, harvest, find food, chop wood)").push("companion_work");
+        WORK_ENABLED = b.define("enabled", true);
+        WORK_BREAK_BLOCKS = b.comment("Allow companions to break blocks for jobs (ores, ripe crops, natural tree logs).",
+                "Every break fires Forge's BlockEvent.BreakEvent with a fake player, so claim/protection mods can deny it.").define("breakBlocks", true);
+        WORK_HUNTING = b.comment("Allow hunting adult, unnamed, unleashed cows/pigs/chickens/sheep/rabbits for food (always leaves at least 2 of a kind nearby)")
+                .define("hunting", true);
+        WORK_RADIUS = b.comment("Search radius around the companion (vertical range is half of it)").defineInRange("radius", 16, 4, 48);
+        WORK_MAX_ACTIONS = b.comment("Blocks/animals/items handled per job before the companion comes back").defineInRange("maxActionsPerJob", 32, 1, 512);
+        WORK_MAX_SECONDS = b.comment("A job ends after this time").defineInRange("maxSecondsPerJob", 300, 10, 3600);
         b.pop();
 
         b.comment("Progression gates: what the owner's rank allows, team capacity, character stages").push("progression");

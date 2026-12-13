@@ -1,7 +1,23 @@
 # DEVELOPMENT_STATUS — Anime Gacha: Ascension
 
-**Версия:** 1.2.0 · **Платформа:** Minecraft 1.20.1, Forge 47.4.28, GeckoLib 4.4.9, Java 17
-**Состояние:** 1.2.0 собрана; 27/27 GameTest; все 31 модель проверены `check_models.py` и в клиенте (скриншоты в `screenshots/1.2.0/`); мультиплеер на production-сервере с обновлённым миром проверен ([docs/TEST_REPORT.md](docs/TEST_REPORT.md)).
+**Версия:** 1.3.0 · **Платформа:** Minecraft 1.20.1, Forge 47.4.28, GeckoLib 4.4.9, Java 17
+**Состояние:** 1.3.0 собрана; 31/31 GameTest; разговор в чате (офлайн-мозг) и работы компаньонов проверены на production-сервере с настоящим клиентом; формат запросов к Claude/OpenAI-совместимым моделям проверен только локальным имитатором — настоящий API не вызывался ([docs/TEST_REPORT.md](docs/TEST_REPORT.md)).
+
+## Версия 1.3.0 — Companion Brain
+
+- Разговор с компаньоном в чате ([docs/AI_CHAT.md](docs/AI_CHAT.md)), пакет `com.animegacha.brain`:
+  - `ChatBrain` — адресация по имени, лимиты, история;
+  - `OfflineBrain` — команды по ключевым словам;
+  - `LlmClient` — HTTP-клиент Anthropic Messages API и OpenAI chat completions, без сторонних библиотек;
+  - `PromptBuilder`, `AIConfig` (`animegacha-ai.toml`).
+- Работы, пакет `character.ai`: `CompanionWorkGoal`, `WorkScanner`, `WorkTask`.
+  - Шахта, урожай, еда, рубка, «отдай».
+  - Сумка на 18 ячеек; `BreakEvent` для модов приватов.
+- Не сделано или не проверено:
+  - настоящий API Claude и настоящая Ollama;
+  - прокладка туннелей;
+  - сохранение текущей работы между перезапусками;
+  - долговременная память разговора.
 
 ## Версия 1.2.0 — Character Model Overhaul
 
