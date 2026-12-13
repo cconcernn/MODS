@@ -654,6 +654,24 @@ public class AGGameTests {
     }
 
     @GameTest(template = T)
+    public static void brainReplyLanguage(GameTestHelper h) {
+        check(h, "ru_ru".equals(com.animegacha.brain.ReplyLanguage.detect("Леви, иди в шахту")), "cyrillic not detected");
+        check(h, "ru_ru".equals(com.animegacha.brain.ReplyLanguage.detect("Levi, иди")), "mixed text not russian");
+        check(h, "en_us".equals(com.animegacha.brain.ReplyLanguage.detect("Levi, go mine")), "latin not detected");
+        check(h, com.animegacha.brain.ReplyLanguage.detect("@levi 123 !") != null, "name is latin");
+        check(h, com.animegacha.brain.ReplyLanguage.detect("123 !?") == null, "no letters must keep the language");
+        net.minecraft.network.chat.Component done = net.minecraft.network.chat.Component.literal("")
+                .append(net.minecraft.network.chat.Component.translatable("character.animegacha.levi.name"))
+                .append(": ").append(net.minecraft.network.chat.Component.translatable("brain.work.done", 7));
+        String ru = com.animegacha.brain.ReplyLanguage.localize(done, "ru_ru").getString();
+        String expected = com.animegacha.brain.LangLookup.get("ru_ru", "character.animegacha.levi.name") + ": "
+                + com.animegacha.brain.LangLookup.get("ru_ru", "brain.work.done").replace("%s", "7");
+        check(h, ru.equals(expected), "russian text: " + ru + " expected " + expected);
+        check(h, com.animegacha.brain.ReplyLanguage.localize(done, (String) null) == done, "client mode must keep the component");
+        h.succeed();
+    }
+
+    @GameTest(template = T)
     public static void brainReplyParsing(GameTestHelper h) {
         var r = com.animegacha.brain.LlmClient.parseReply("{\"reply\":\"Тц. Ладно.\",\"action\":\"mine\"}");
         check(h, "Тц. Ладно.".equals(r.reply()) && r.action() == com.animegacha.brain.CompanionAction.MINE, "strict JSON: " + r);

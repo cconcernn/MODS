@@ -16,8 +16,11 @@ public final class PromptBuilder {
 
     private PromptBuilder() {}
 
-    public static String system(ServerPlayer owner, CompanionEntity e, CharacterDefinition def) {
+    /** @param lang reply language (ru_ru / en_us), or null to answer in the language the player wrote in */
+    public static String system(ServerPlayer owner, CompanionEntity e, CharacterDefinition def, String lang) {
         Map<String, String> en = LangLookup.lang("en_us");
+        // style examples in the reply language: a model copies the language of the examples more than the rules
+        Map<String, String> style = lang != null ? LangLookup.lang(lang) : en;
         String base = def.translationBase();
         String name = en.getOrDefault(base + ".name", def.nameLiteral != null ? def.nameLiteral : def.id.getPath());
         String anime = en.getOrDefault("anime.animegacha." + def.anime, def.anime.replace('_', ' '));
@@ -38,7 +41,7 @@ public final class PromptBuilder {
         for (String ev : STYLE_EVENTS) {
             int n = def.dialogue.getOrDefault(ev, 0);
             for (int i = 0; i < n && lines.size() < 8; i++) {
-                String l = en.get("dialogue." + def.id.getNamespace() + "." + def.id.getPath() + "." + ev + "." + i);
+                String l = style.get("dialogue." + def.id.getNamespace() + "." + def.id.getPath() + "." + ev + "." + i);
                 if (l != null) lines.add(l);
             }
         }
@@ -59,7 +62,12 @@ public final class PromptBuilder {
         sb.append("\nRules:\n")
                 .append("- Stay in character and speak like ").append(name).append(" would, but always in your own original words. ")
                 .append("Never quote dialogue from the anime, manga, films or games.\n")
-                .append("- Answer in the language the player wrote in. Keep it short: one to three sentences of plain text, ")
+                .append(lang == null ? "- Answer in the language the player wrote in. "
+                        : "- ALWAYS answer in " + ReplyLanguage.promptName(lang) + ", whatever language the player or these instructions use"
+                        + ("ru_ru".equals(lang) ? " (отвечай по-русски)" : "")
+                        + ("ru_ru".equals(lang) && LangLookup.get("ru_ru", base + ".name") != null ? "; your name in Russian is " + LangLookup.get("ru_ru", base + ".name") : "")
+                        + ". ")
+                .append("Keep it short: one to three sentences of plain text, ")
                 .append("no emojis, no markdown, no stage directions.\n")
                 .append("- You live inside Minecraft and can only do the actions listed below. If asked for something else, say so in character.\n")
                 .append("- Pick an action only when the player clearly asks for it; otherwise use \"none\". ")
@@ -69,6 +77,7 @@ public final class PromptBuilder {
         sb.append("\nActions:\n");
         for (CompanionAction a : CompanionAction.values()) sb.append("- ").append(a.id).append(": ").append(a.description).append('\n');
         sb.append("\nAnswer ONLY with a JSON object like {\"reply\": \"...\", \"action\": \"none\"}.");
+        if (lang != null) sb.append(" The \"reply\" text must be in ").append(ReplyLanguage.promptName(lang)).append('.');
         return sb.toString();
     }
 

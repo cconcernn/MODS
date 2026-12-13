@@ -204,6 +204,8 @@
 
 Минимальная настройка — одна строка: `anthropicApiKey = "sk-ant-..."` в `[anthropic]` или `openaiUrl = "http://localhost:11434/v1/chat/completions"` в `[openai_compatible]`. Без неё работает офлайн-мозг.
 
+Язык ответов: `replyLanguage` в `[brain]` — `auto` (по умолчанию, язык сообщения игрока), `client`, `ru_ru` или `en_us`.
+
 ## Клиентский конфиг
 
 Файл `config/animegacha-client.toml`, у каждого игрока свой; на сервер не влияет.

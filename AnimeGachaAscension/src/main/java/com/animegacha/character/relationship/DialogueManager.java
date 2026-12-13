@@ -30,7 +30,7 @@ public final class DialogueManager {
                 .append(def.name().copy().withStyle(Style.EMPTY.withColor(TextColor.fromRgb(com.animegacha.util.TextColors.readable(def.color))).withBold(true)))
                 .append(Component.literal(": ").withStyle(s -> s.withColor(0xAAAAAA)))
                 .append(line(def, event, idx).copy().withStyle(s -> s.withColor(0xE8E0FF)));
-        owner.sendSystemMessage(msg);
+        owner.sendSystemMessage(com.animegacha.brain.ReplyLanguage.localize(msg, owner));
         return true;
     }
 
@@ -47,10 +47,11 @@ public final class DialogueManager {
                 .append(name.copy().withStyle(Style.EMPTY.withColor(TextColor.fromRgb(color)).withBold(true)))
                 .append(Component.literal(": ").withStyle(s -> s.withColor(0xAAAAAA)))
                 .append(text.copy().withStyle(s -> s.withColor(0xE8E0FF)));
-        owner.sendSystemMessage(msg);
+        // each listener gets the text in their own reply language (see ReplyLanguage)
+        owner.sendSystemMessage(com.animegacha.brain.ReplyLanguage.localize(msg, owner));
         if (range > 0 && e.level() instanceof net.minecraft.server.level.ServerLevel sl) {
             for (ServerPlayer p : sl.players()) {
-                if (p != owner && p.distanceToSqr(e) <= (double) range * range) p.sendSystemMessage(msg);
+                if (p != owner && p.distanceToSqr(e) <= (double) range * range) p.sendSystemMessage(com.animegacha.brain.ReplyLanguage.localize(msg, p));
             }
         }
     }

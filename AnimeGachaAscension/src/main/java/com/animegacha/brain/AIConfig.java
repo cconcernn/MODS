@@ -21,6 +21,7 @@ public final class AIConfig {
     public static final ForgeConfigSpec.IntValue MAX_MESSAGE_LENGTH;
     public static final ForgeConfigSpec.IntValue REPLY_RANGE;
     public static final ForgeConfigSpec.BooleanValue ALL_KEYWORD;
+    public static final ForgeConfigSpec.ConfigValue<String> REPLY_LANGUAGE;
 
     public static final ForgeConfigSpec.ConfigValue<String> ANTHROPIC_KEY;
     public static final ForgeConfigSpec.ConfigValue<String> ANTHROPIC_MODEL;
@@ -53,6 +54,10 @@ public final class AIConfig {
         MAX_MESSAGE_LENGTH = b.defineInRange("maxMessageLength", 256, 16, 2000);
         REPLY_RANGE = b.comment("Players within this many blocks of the companion also see its answer").defineInRange("replyRange", 32, 0, 256);
         ALL_KEYWORD = b.comment("\"all, ...\" / \"все, ...\" addresses every summoned companion").define("allowEveryone", true);
+        REPLY_LANGUAGE = b.comment("Language companions answer in.",
+                "auto: the language of your last message to a companion (write in Russian -> Russian answers, even if the game runs in English)",
+                "client: the game language of each player; ru_ru / en_us: always this language")
+                .define("replyLanguage", "auto", o -> o instanceof String s && java.util.Set.of("auto", "client", "ru_ru", "en_us").contains(s.toLowerCase(java.util.Locale.ROOT)));
         b.pop();
 
         b.comment("Anthropic Claude (https://console.anthropic.com). Paste the key, nothing else is required.").push("anthropic");
