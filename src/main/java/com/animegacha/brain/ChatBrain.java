@@ -146,6 +146,7 @@ public final class ChatBrain {
         if (player.hasDisconnected()) return;
         Addressed a = resolve(player, text);
         if (a == null) return;
+        ReplyLanguage.noteMessage(player, a.body()); // the name itself says nothing about the language
         String body = a.body();
         if (body.length() > AIConfig.MAX_MESSAGE_LENGTH.get()) body = body.substring(0, AIConfig.MAX_MESSAGE_LENGTH.get());
         AIConfig.Provider provider = AIConfig.effective();
@@ -211,9 +212,11 @@ public final class ChatBrain {
         Deque<LlmClient.Turn> hist = HISTORY.computeIfAbsent(key, k -> new ArrayDeque<>());
         List<LlmClient.Turn> turns = new ArrayList<>(hist);
         turns.add(new LlmClient.Turn("user", body));
-        String system = PromptBuilder.system(player, e, def);
+        String lang = ReplyLanguage.forPlayer(player);
+        if (lang == null) lang = ReplyLanguage.detect(body);
+        String system = PromptBuilder.system(player, e, def, lang);
         PENDING.add(pid);
-        player.displayClientMessage(Component.translatable("brain.thinking", def.name()), true);
+        player.displayClientMessage(ReplyLanguage.localize(Component.translatable("brain.thinking", def.name()), player), true);
         MinecraftServer server = player.server;
         LlmClient.ask(provider, system, turns).thenAccept(res -> server.execute(() -> {
             PENDING.remove(pid);
@@ -227,7 +230,7 @@ public final class ChatBrain {
                     lastErrorLog = now;
                     LOG.warn("Chat brain ({}) failed: {} - answering offline", provider, res.error());
                 }
-                p.displayClientMessage(Component.translatable("brain.offline_fallback"), true);
+                p.displayClientMessage(ReplyLanguage.localize(Component.translatable("brain.offline_fallback"), p), true);
                 offline(p, c, body);
                 return;
             }
@@ -265,7 +268,7 @@ public final class ChatBrain {
             case OPENAI_COMPATIBLE -> AIConfig.OPENAI_MODEL.get() + " @ " + AIConfig.OPENAI_URL.get();
             default -> "-";
         };
-        return (AIConfig.ENABLED.get() ? "on" : "off") + ", provider " + p + ", model " + model;
+        return (AIConfig.ENABLED.get() ? "on" : "off") + ", provider " + p + ", model " + model + ", reply language " + AIConfig.REPLY_LANGUAGE.get();
     }
 
     static boolean isWorking(CompanionEntity e) {
