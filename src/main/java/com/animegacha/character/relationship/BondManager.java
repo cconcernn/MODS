@@ -66,6 +66,13 @@ public final class BondManager {
         String tier = p.bond >= 8 ? "talk_high" : p.bond >= 4 ? "talk_mid" : "talk_low";
         if (!DialogueManager.say(e, player, tier)) DialogueManager.say(e, player, "greeting");
         e.triggerAnim(CompanionAnimations.ACTION, "greet");
+        talkBond(player, e);
+    }
+
+    /** Talking (right click or chat) gives a little bond, at most once per talk cooldown. */
+    public static void talkBond(ServerPlayer player, CompanionEntity e) {
+        CharacterProgress p = AGCapabilities.get(player).character(e.getCharacterId());
+        if (p == null) return;
         long now = player.level().getGameTime();
         if (now - p.lastTalk >= AGConfig.TALK_COOLDOWN.get()) {
             p.lastTalk = now;

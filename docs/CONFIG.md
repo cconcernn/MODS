@@ -185,6 +185,25 @@
 | `genjutsuMaxPlayerTicks` | `40` | 0 … 200 | Maximum genjutsu duration on players (only light slowness/nausea, never a full lock) |
 | `skillResetCrystalCost` | `480` | 0 … 1000000 | Crystal cost of a skill tree reset when no Reset Scroll is in inventory |
 
+## [companion_work] — Работы компаньонов (1.3.0)
+
+Работы, которые компаньон выполняет по просьбе в чате (см. [AI_CHAT.md](AI_CHAT.md)).
+
+| Параметр | По умолчанию | Описание |
+|---|---|---|
+| `enabled` | `true` | Работы по просьбе в чате (шахта, урожай, еда, дерево) |
+| `breakBlocks` | `true` | Разрешить ломать блоки: открытую руду, спелые культуры, стволы природных деревьев. Каждый блок проходит `BlockEvent.BreakEvent` от фейкового игрока, моды приватов могут запретить |
+| `hunting` | `true` | Разрешить охоту ради еды (взрослые обычные животные, минимум два остаются) |
+| `radius` | `16` (4–48) | Радиус поиска вокруг компаньона; по высоте — половина |
+| `maxActionsPerJob` | `32` (1–512) | Блоков, животных или предметов за одну работу |
+| `maxSecondsPerJob` | `300` (10–3600) | Предельная длительность работы |
+
+## Конфиг ИИ-мозга (1.3.0)
+
+Файл `config/animegacha-ai.toml` (тип COMMON): лежит в папке игры или сервера, **не передаётся клиентам**, поэтому ключ API остаётся на сервере. Применяется после перезапуска или командой `/animegacha brain_reload`. Все параметры описаны в [AI_CHAT.md](AI_CHAT.md#настройки).
+
+Минимальная настройка — одна строка: `anthropicApiKey = "sk-ant-..."` в `[anthropic]` или `openaiUrl = "http://localhost:11434/v1/chat/completions"` в `[openai_compatible]`. Без неё работает офлайн-мозг.
+
 ## Клиентский конфиг
 
 Файл `config/animegacha-client.toml`, у каждого игрока свой; на сервер не влияет.

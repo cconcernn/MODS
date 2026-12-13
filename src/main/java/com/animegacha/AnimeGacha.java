@@ -40,12 +40,25 @@ public class AnimeGacha {
         net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(this::migrateConfig);
         ModLoadingContext.get().registerConfig(ModConfig.Type.SERVER, AGConfig.SPEC);
         ModLoadingContext.get().registerConfig(ModConfig.Type.CLIENT, AGClientConfig.SPEC);
+        // COMMON, never synced to clients: may hold an API key
+        ModLoadingContext.get().registerConfig(ModConfig.Type.COMMON, com.animegacha.brain.AIConfig.SPEC, "animegacha-ai.toml");
     }
 
     private static volatile net.minecraftforge.fml.config.ModConfig serverConfig;
+    private static volatile net.minecraftforge.fml.config.ModConfig aiConfig;
+
+    /** Re-reads config/animegacha-ai.toml (used by /animegacha brain_reload). */
+    public static boolean reloadAIConfig() {
+        net.minecraftforge.fml.config.ModConfig mc = aiConfig;
+        if (mc == null || !(mc.getConfigData() instanceof com.electronwill.nightconfig.core.file.FileConfig fc)) return false;
+        fc.load();
+        com.animegacha.brain.AIConfig.SPEC.afterReload();
+        return true;
+    }
 
     /** Only remembers where the server config lives: nothing is written while Forge is loading it (see migrateConfig). */
     private void configLoaded(net.minecraftforge.fml.event.config.ModConfigEvent.Loading event) {
+        if (event.getConfig().getSpec() == com.animegacha.brain.AIConfig.SPEC) aiConfig = event.getConfig();
         if (event.getConfig().getSpec() != AGConfig.SPEC) return;
         serverConfig = event.getConfig();
     }

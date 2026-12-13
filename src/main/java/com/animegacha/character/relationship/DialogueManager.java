@@ -34,6 +34,27 @@ public final class DialogueManager {
         return true;
     }
 
+    /**
+     * Free text or a translatable component spoken by the companion (chat brain replies, job reports). Sent to the owner
+     * and, when {@code range > 0}, to other players within that many blocks. Not limited by {@code companionChat}:
+     * these are answers the player asked for.
+     */
+    public static void speak(CompanionEntity e, ServerPlayer owner, Component text, int range) {
+        CharacterDefinition def = e.definition();
+        Component name = def != null ? def.name() : e.getName();
+        int color = def != null ? com.animegacha.util.TextColors.readable(def.color) : 0xFFFFFF;
+        MutableComponent msg = Component.literal("")
+                .append(name.copy().withStyle(Style.EMPTY.withColor(TextColor.fromRgb(color)).withBold(true)))
+                .append(Component.literal(": ").withStyle(s -> s.withColor(0xAAAAAA)))
+                .append(text.copy().withStyle(s -> s.withColor(0xE8E0FF)));
+        owner.sendSystemMessage(msg);
+        if (range > 0 && e.level() instanceof net.minecraft.server.level.ServerLevel sl) {
+            for (ServerPlayer p : sl.players()) {
+                if (p != owner && p.distanceToSqr(e) <= (double) range * range) p.sendSystemMessage(msg);
+            }
+        }
+    }
+
     public static void event(CompanionEntity e, ServerPlayer owner, String event, int cooldown) {
         if (e.canSayLine(e.level().getGameTime(), cooldown)) say(e, owner, event);
     }

@@ -33,6 +33,7 @@ import net.minecraft.world.entity.ai.goal.*;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.pathfinder.BlockPathTypes;
 import software.bernie.geckolib.animatable.GeoEntity;
 import software.bernie.geckolib.core.animatable.instance.AnimatableInstanceCache;
@@ -77,6 +78,13 @@ public class CompanionEntity extends PathfinderMob implements GeoEntity, Ownable
     private BlockPos home;
     private boolean validated;
     private long lastLineTick = -1000;
+    // jobs given from chat (see CompanionWorkGoal); carried items are saved, the job itself is not
+    private final net.minecraft.world.SimpleContainer carry = new net.minecraft.world.SimpleContainer(18);
+    private WorkTask work = WorkTask.NONE;
+    private WorkTask lastJob = WorkTask.NONE;
+    private boolean blockedReported;
+    public int workTicks;
+    public int workDone;
     private int ownerCheckTimer;
     // client-only smoothed head look (degrees, relative to body); see CompanionModel#setCustomAnimations
     public float lookYaw, lookPitch;
@@ -124,11 +132,12 @@ public class CompanionEntity extends PathfinderMob implements GeoEntity, Ownable
         this.goalSelector.addGoal(1, new CompanionStayGoal(this));
         this.goalSelector.addGoal(2, new CompanionAbilityGoal(this));
         this.goalSelector.addGoal(3, new CompanionMeleeGoal(this, 1.25, true));
-        this.goalSelector.addGoal(4, new CompanionFollowOwnerGoal(this, 1.15, 6.0F, 2.5F));
-        this.goalSelector.addGoal(5, new MoveTowardsRestrictionGoal(this, 1.0));
-        this.goalSelector.addGoal(6, new CompanionWanderGoal(this, 0.8));
-        this.goalSelector.addGoal(7, new LookAtPlayerGoal(this, Player.class, 8.0F));
-        this.goalSelector.addGoal(8, new RandomLookAroundGoal(this));
+        this.goalSelector.addGoal(4, new CompanionWorkGoal(this));
+        this.goalSelector.addGoal(5, new CompanionFollowOwnerGoal(this, 1.15, 6.0F, 2.5F));
+        this.goalSelector.addGoal(6, new MoveTowardsRestrictionGoal(this, 1.0));
+        this.goalSelector.addGoal(7, new CompanionWanderGoal(this, 0.8));
+        this.goalSelector.addGoal(8, new LookAtPlayerGoal(this, Player.class, 8.0F));
+        this.goalSelector.addGoal(9, new RandomLookAroundGoal(this));
 
         this.targetSelector.addGoal(1, new CompanionOwnerTargetGoal(this, true));
         this.targetSelector.addGoal(2, new CompanionOwnerTargetGoal(this, false));
@@ -190,6 +199,10 @@ public class CompanionEntity extends PathfinderMob implements GeoEntity, Ownable
     public void setMode(CompanionMode mode) {
         this.entityData.set(DATA_MODE, mode.ordinal());
         setFlag(FLAG_SITTING, mode == CompanionMode.WAIT);
+        if (!mode.follows() && work != WorkTask.NONE) {
+            work = WorkTask.NONE; // told to wait/wander: the job ends, carried items stay in the bag
+            lastJob = WorkTask.NONE;
+        }
         if (mode == CompanionMode.WAIT || mode == CompanionMode.WANDER) {
             this.home = this.blockPosition();
             this.restrictTo(home, mode == CompanionMode.WANDER ? 12 : 2);
@@ -260,6 +273,143 @@ public class CompanionEntity extends PathfinderMob implements GeoEntity, Ownable
 
     public Map<String, Long> formCooldowns() {
         return formCooldowns;
+    }
+
+    // ------------------------------------------------------------------ jobs (chat brain)
+
+    public WorkTask getWork() {
+        return work;
+    }
+
+    public boolean isWorking() {
+        return work != WorkTask.NONE;
+    }
+
+    /** Starts a job; the caller has already put the companion into a following mode. */
+    public void startWork(WorkTask task) {
+        this.work = task;
+        this.workTicks = 0;
+        this.workDone = 0;
+        this.blockedReported = false;
+        if (task.gathers()) this.lastJob = task;
+        this.getNavigation().stop();
+    }
+
+    /** Ends the current job: the companion comes back and hands over what it carries. */
+    public void finishWork(boolean report) {
+        if (work == WorkTask.NONE) return;
+        if (!report) lastJob = WorkTask.NONE;
+        startWork(WorkTask.RETURN);
+    }
+
+    /** "Stop": come back only when there is something to hand over. */
+    public void cancelWork() {
+        lastJob = WorkTask.NONE;
+        if (carry.isEmpty()) {
+            work = WorkTask.NONE;
+            this.getNavigation().stop();
+        } else {
+            startWork(WorkTask.RETURN);
+        }
+    }
+
+    public net.minecraft.world.SimpleContainer carry() {
+        return carry;
+    }
+
+    public boolean isCarryFull() {
+        for (int i = 0; i < carry.getContainerSize(); i++) {
+            ItemStack s = carry.getItem(i);
+            if (s.isEmpty() || s.getCount() < s.getMaxStackSize()) return false;
+        }
+        return true;
+    }
+
+    public int carriedFood() {
+        int n = 0;
+        for (int i = 0; i < carry.getContainerSize(); i++) if (carry.getItem(i).isEdible()) n += carry.getItem(i).getCount();
+        return n;
+    }
+
+    public int carriedCount() {
+        int n = 0;
+        for (int i = 0; i < carry.getContainerSize(); i++) n += carry.getItem(i).getCount();
+        return n;
+    }
+
+    /** Puts gathered items into the carry bag; whatever does not fit is dropped where it was gathered. */
+    public void store(ItemStack stack, BlockPos where) {
+        if (stack.isEmpty()) return;
+        ItemStack rest = carry.addItem(stack);
+        if (!rest.isEmpty()) net.minecraft.world.level.block.Block.popResource(this.level(), where, rest);
+    }
+
+    /** Replants a harvested crop with one of its own seeds from the bag (no seed, no replant). */
+    public void replant(ServerLevel level, BlockPos pos, net.minecraft.world.level.block.CropBlock crop) {
+        net.minecraft.world.item.Item seed = crop.asItem();
+        if (seed == net.minecraft.world.item.Items.AIR || !level.getBlockState(pos).isAir()) return;
+        BlockState plant = crop.getStateForAge(0);
+        // farmland is enough (like a player planting seeds); other soils use the crop's own rule
+        if (!(level.getBlockState(pos.below()).getBlock() instanceof net.minecraft.world.level.block.FarmBlock) && !plant.canSurvive(level, pos)) return;
+        for (int i = 0; i < carry.getContainerSize(); i++) {
+            ItemStack s = carry.getItem(i);
+            if (s.is(seed)) {
+                s.shrink(1);
+                carry.setChanged();
+                level.setBlock(pos, plant, 3);
+                return;
+            }
+        }
+    }
+
+    public void reportBlocked() {
+        if (blockedReported) return;
+        blockedReported = true;
+        if (getOwnerPlayer() instanceof ServerPlayer sp) DialogueManager.speak(this, sp, Component.translatable("brain.work.blocked"), 0);
+    }
+
+    /** Called by the work goal when the companion reached its owner. */
+    public void arriveAtOwner(WorkTask task) {
+        work = WorkTask.NONE;
+        if (!(getOwnerPlayer() instanceof ServerPlayer sp)) return;
+        if (task == WorkTask.RETURN) {
+            int given = handOver(sp);
+            WorkTask job = lastJob;
+            lastJob = WorkTask.NONE;
+            if (given > 0) {
+                DialogueManager.speak(this, sp, Component.translatable("brain.work.done", given), 0);
+                triggerAnim(CompanionAnimations.ACTION, "greet");
+            } else if (job != WorkTask.NONE) {
+                DialogueManager.speak(this, sp, Component.translatable("brain.work.nothing." + job.name().toLowerCase(Locale.ROOT)), 0);
+            }
+        }
+    }
+
+    /** Moves the carry bag into the owner's inventory (or drops it at their feet). Returns the item count. */
+    public int handOver(Player owner) {
+        int n = 0;
+        for (int i = 0; i < carry.getContainerSize(); i++) {
+            ItemStack s = carry.removeItemNoUpdate(i);
+            if (s.isEmpty()) continue;
+            n += s.getCount();
+            if (!owner.getInventory().add(s)) owner.drop(s, false);
+        }
+        carry.setChanged();
+        return n;
+    }
+
+    @Override
+    public void remove(RemovalReason reason) {
+        if (!this.level().isClientSide && reason.shouldDestroy() && !carry.isEmpty()) {
+            // recalled, re-summoned or defeated: never lose (or duplicate) what was gathered
+            Player owner = getOwnerUUID() == null || getServer() == null ? null : getServer().getPlayerList().getPlayer(getOwnerUUID());
+            if (owner != null) handOver(owner);
+            else for (int i = 0; i < carry.getContainerSize(); i++) {
+                ItemStack s = carry.removeItemNoUpdate(i);
+                if (!s.isEmpty()) this.spawnAtLocation(s);
+            }
+        }
+        super.remove(reason);
     }
 
     // ------------------------------------------------------------------ stats
@@ -543,6 +693,7 @@ public class CompanionEntity extends PathfinderMob implements GeoEntity, Ownable
         tag.putString("OwnerRank", ownerRank.name());
         tag.putInt("Stage", stage);
         if (home != null) tag.putLong("Home", home.asLong());
+        if (!carry.isEmpty()) tag.put("Carry", carry.createTag());
     }
 
     @Override
@@ -565,6 +716,7 @@ public class CompanionEntity extends PathfinderMob implements GeoEntity, Ownable
             CompanionMode m = getMode();
             if (m == CompanionMode.WAIT || m == CompanionMode.WANDER) restrictTo(home, m == CompanionMode.WANDER ? 12 : 2);
         }
+        if (tag.contains("Carry")) carry.fromTag(tag.getList("Carry", net.minecraft.nbt.Tag.TAG_COMPOUND));
         validated = false;
     }
 
